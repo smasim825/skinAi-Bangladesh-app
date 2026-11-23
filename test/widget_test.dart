@@ -3,11 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:skinai_bangladesh/core/localization/app_strings.dart';
 import 'package:skinai_bangladesh/core/theme/app_theme.dart';
+import 'package:skinai_bangladesh/features/chat/presentation/ask_ai_screen.dart';
 import 'package:skinai_bangladesh/features/home/presentation/home_screen.dart';
+import 'package:skinai_bangladesh/features/screening/presentation/voice_input_screen.dart';
 
 void main() {
-  testWidgets('HomeScreen renders primary CTA and quick actions',
-      (tester) async {
+  testWidgets('HomeScreen renders mockup layout and CTAs', (tester) async {
     await tester.pumpWidget(
       const ProviderScope(
         child: MaterialApp(
@@ -16,14 +17,53 @@ void main() {
       ),
     );
 
-    expect(find.text('SkinAI Bangladesh'), findsOneWidget);
+    expect(find.text('SkinAI'), findsOneWidget);
+    expect(find.text('BANGLADESH'), findsOneWidget);
     expect(find.text('Start Skin Screening'), findsOneWidget);
-    expect(find.text('How It Works'), findsOneWidget);
-    expect(find.text('Nearby Hospitals'), findsOneWidget);
-    expect(find.text('Health Info'), findsOneWidget);
-    expect(find.text('About SkinAI'), findsOneWidget);
+    expect(find.text('Speak Symptoms'), findsOneWidget);
+    expect(find.text('Voice Input'), findsOneWidget);
+    expect(find.text('Doctor Referral'), findsOneWidget);
+    expect(find.text('Health Insights'), findsOneWidget);
+    expect(find.text('Offline Support'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Common Skin Conditions'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Common Skin Conditions'), findsOneWidget);
 
     expect(AppTheme.colorForTier(0), AppTheme.tierHealthy);
     expect(S.pick(AppLanguage.bn, en: 'Home', bn: 'হোম'), 'হোম');
+  });
+
+  testWidgets('VoiceInputScreen renders Step 1 of 3 UI', (tester) async {
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(
+          home: VoiceInputScreen(),
+        ),
+      ),
+    );
+
+    expect(find.text('Step 1 of 3: Voice Input'), findsOneWidget);
+    expect(find.text('Tap to Speak'), findsOneWidget);
+    expect(find.text('Bengali (বাংলা)'), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
+    expect(find.text('Next: Photo & Details'), findsOneWidget);
+  });
+
+  testWidgets('AskAiScreen renders bilingual welcome and quick prompts',
+      (tester) async {
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(
+          home: AskAiScreen(),
+        ),
+      ),
+    );
+
+    expect(find.text('Ask AI (বাংলা/EN)'), findsOneWidget);
+    expect(find.text('চিকিৎসা করণীয় কী?'), findsOneWidget);
+    expect(find.text('What is Tinea?'), findsOneWidget);
   });
 }

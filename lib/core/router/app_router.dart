@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skinai_bangladesh/core/localization/app_strings.dart';
+import 'package:skinai_bangladesh/core/theme/app_theme.dart';
+import 'package:skinai_bangladesh/features/chat/presentation/ask_ai_screen.dart';
 import 'package:skinai_bangladesh/features/history/presentation/history_screen.dart';
 import 'package:skinai_bangladesh/features/home/presentation/about_screen.dart';
 import 'package:skinai_bangladesh/features/home/presentation/health_info_screen.dart';
@@ -14,6 +16,7 @@ import 'package:skinai_bangladesh/features/screening/domain/screening_models.dar
 import 'package:skinai_bangladesh/features/screening/presentation/capture_screen.dart';
 import 'package:skinai_bangladesh/features/screening/presentation/processing_screen.dart';
 import 'package:skinai_bangladesh/features/screening/presentation/result_screen.dart';
+import 'package:skinai_bangladesh/features/screening/presentation/voice_input_screen.dart';
 import 'package:skinai_bangladesh/features/splash/presentation/splash_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -36,18 +39,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const HomeScreen(),
           ),
           GoRoute(
-            path: '/history',
-            builder: (context, state) => const HistoryScreen(),
+            path: '/ask-ai',
+            builder: (context, state) => const AskAiScreen(),
           ),
           GoRoute(
             path: '/hospitals',
             builder: (context, state) => const HospitalsScreen(),
           ),
-          GoRoute(
-            path: '/profile',
-            builder: (context, state) => const ProfileScreen(),
-          ),
         ],
+      ),
+      GoRoute(
+        path: '/screen/voice',
+        builder: (context, state) => const VoiceInputScreen(),
       ),
       GoRoute(
         path: '/screen/capture',
@@ -62,6 +65,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const ResultScreen(),
       ),
       GoRoute(
+        path: '/history',
+        builder: (context, state) => const HistoryScreen(),
+      ),
+      GoRoute(
         path: '/history/:id',
         builder: (context, state) {
           final item = state.extra is ScreeningResult
@@ -69,6 +76,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               : null;
           return ResultScreen(overrideResult: item);
         },
+      ),
+      GoRoute(
+        path: '/profile',
+        builder: (context, state) => const ProfileScreen(),
       ),
       GoRoute(
         path: '/how-it-works',
@@ -92,9 +103,8 @@ class _MainShell extends ConsumerWidget {
   final Widget child;
 
   int _selectedIndex(String location) {
-    if (location.startsWith('/history')) return 1;
-    if (location.startsWith('/hospitals')) return 2;
-    if (location.startsWith('/profile')) return 3;
+    if (location.startsWith('/ask-ai')) return 2;
+    if (location.startsWith('/hospitals')) return 3;
     return 0;
   }
 
@@ -114,13 +124,13 @@ class _MainShell extends ConsumerWidget {
               context.go('/home');
               break;
             case 1:
-              context.go('/history');
+              context.push('/screen/capture');
               break;
             case 2:
-              context.go('/hospitals');
+              context.go('/ask-ai');
               break;
             case 3:
-              context.go('/profile');
+              context.go('/hospitals');
               break;
           }
         },
@@ -131,19 +141,32 @@ class _MainShell extends ConsumerWidget {
             label: S.pick(lang, en: 'Home', bn: 'হোম'),
           ),
           NavigationDestination(
-            icon: const Icon(Icons.history_outlined),
-            selectedIcon: const Icon(Icons.history_rounded),
-            label: S.pick(lang, en: 'History', bn: 'হিস্ট্রি'),
+            icon: Container(
+              padding: const EdgeInsets.all(7),
+              decoration: BoxDecoration(
+                color: AppTheme.softTealBg,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppTheme.primaryTeal.withValues(alpha: 0.3),
+                ),
+              ),
+              child: const Icon(
+                Icons.qr_code_scanner_rounded,
+                color: AppTheme.primaryTeal,
+                size: 20,
+              ),
+            ),
+            label: S.pick(lang, en: 'Scan', bn: 'স্ক্যান'),
           ),
           NavigationDestination(
-            icon: const Icon(Icons.local_hospital_outlined),
-            selectedIcon: const Icon(Icons.local_hospital_rounded),
-            label: S.pick(lang, en: 'Hospitals', bn: 'হাসপাতাল'),
+            icon: const Icon(Icons.chat_bubble_outline_rounded),
+            selectedIcon: const Icon(Icons.chat_bubble_rounded),
+            label: S.pick(lang, en: 'Ask AI', bn: 'এআই চ্যাট'),
           ),
           NavigationDestination(
-            icon: const Icon(Icons.person_outline_rounded),
-            selectedIcon: const Icon(Icons.person_rounded),
-            label: S.pick(lang, en: 'Profile', bn: 'প্রোফাইল'),
+            icon: const Icon(Icons.medical_services_outlined),
+            selectedIcon: const Icon(Icons.medical_services_rounded),
+            label: S.pick(lang, en: 'Doctors', bn: 'ডাক্তার'),
           ),
         ],
       ),

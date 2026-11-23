@@ -1,23 +1,27 @@
 import 'package:flutter/material.dart';
 
-/// Calm, trustworthy medical UI theme for SkinAI Bangladesh.
+/// SkinAI Bangladesh theme matching the split-frontend design tokens:
+/// Deep emerald-teal (#0E7C6B), soft mint (#ECFDF5), crisp white cards (#FFFFFF),
+/// and clean zinc borders (#E4E4E7).
 class AppTheme {
   const AppTheme._();
 
-  static const Color primaryTeal = Color(0xFF0D7C7B);
+  static const Color primaryTeal = Color(0xFF0E7C6B);
+  static const Color primaryTealDark = Color(0xFF095C4F);
   static const Color primaryBlue = Color(0xFF1A659E);
-  static const Color softTealBg = Color(0xFFE6F4F4);
-  static const Color scaffoldBg = Color(0xFFF7FAFC);
+  static const Color softTealBg = Color(0xFFECFDF5);
+  static const Color scaffoldBg = Color(0xFFFAFAFA);
+  static const Color surfaceAlt = Color(0xFFF4F4F5);
   static const Color cardBg = Colors.white;
-  static const Color textPrimary = Color(0xFF102A43);
-  static const Color textSecondary = Color(0xFF486581);
-  static const Color borderLight = Color(0xFFD9E2EC);
+  static const Color textPrimary = Color(0xFF09090B);
+  static const Color textSecondary = Color(0xFF71717A);
+  static const Color borderLight = Color(0xFFE4E4E7);
 
   // Triage tier colors
-  static const Color tierHealthy = Color(0xFF1F7A4C);
-  static const Color tierNonUrgent = Color(0xFF2B6CB0);
-  static const Color tierRoutine = Color(0xFFB7791F);
-  static const Color tierUrgent = Color(0xFFC53030);
+  static const Color tierHealthy = Color(0xFF05603A);
+  static const Color tierNonUrgent = Color(0xFF0E7C6B);
+  static const Color tierRoutine = Color(0xFF8A5A00);
+  static const Color tierUrgent = Color(0xFFB42318);
 
   static Color colorForTier(int tier) {
     switch (tier) {
@@ -37,7 +41,7 @@ class AppTheme {
     final colorScheme = ColorScheme.fromSeed(
       seedColor: primaryTeal,
       primary: primaryTeal,
-      secondary: primaryBlue,
+      secondary: primaryTealDark,
       surface: cardBg,
       brightness: Brightness.light,
     );
@@ -54,7 +58,7 @@ class AppTheme {
         centerTitle: false,
         titleTextStyle: TextStyle(
           color: textPrimary,
-          fontSize: 19,
+          fontSize: 18,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.2,
         ),
@@ -73,12 +77,12 @@ class AppTheme {
           backgroundColor: primaryTeal,
           foregroundColor: Colors.white,
           elevation: 0,
-          minimumSize: const Size.fromHeight(52),
+          minimumSize: const Size.fromHeight(50),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
           textStyle: const TextStyle(
-            fontSize: 16,
+            fontSize: 15.5,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -86,8 +90,9 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: primaryTeal,
-          side: const BorderSide(color: primaryTeal, width: 1.4),
-          minimumSize: const Size.fromHeight(50),
+          side: const BorderSide(color: borderLight, width: 1.2),
+          backgroundColor: Colors.white,
+          minimumSize: const Size.fromHeight(48),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
@@ -101,18 +106,18 @@ class AppTheme {
         filled: true,
         fillColor: Colors.white,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: borderLight),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: borderLight),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: primaryTeal, width: 1.8),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: primaryTeal, width: 1.6),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: Colors.white,
@@ -120,7 +125,7 @@ class AppTheme {
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
-            fontSize: 12,
+            fontSize: 11.5,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
             color: selected ? primaryTeal : textSecondary,
           );
