@@ -98,7 +98,7 @@ class HomeScreen extends ConsumerWidget {
 
             // Hero Card with website hero_skin.jpg + scan reticle overlay
             GestureDetector(
-              onTap: () => context.push('/screen/capture'),
+              onTap: () => context.go('/screen/capture'),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(18),
                 child: Container(
@@ -202,7 +202,7 @@ class HomeScreen extends ConsumerWidget {
 
             // Primary CTA: Start Skin Screening
             ElevatedButton.icon(
-              onPressed: () => context.push('/screen/capture'),
+              onPressed: () => context.go('/screen/capture'),
               icon: const Icon(Icons.camera_alt_rounded, size: 20),
               label: Text(
                 S.pick(

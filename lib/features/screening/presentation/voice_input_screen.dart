@@ -303,7 +303,7 @@ class _VoiceInputScreenState extends ConsumerState<VoiceInputScreen>
 
                 // Next: Patient Data ->
                 ElevatedButton(
-                  onPressed: () => context.pushReplacement('/screen/capture'),
+                  onPressed: () => context.go('/screen/capture'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white,
                     foregroundColor: AppTheme.primaryTealDark,
@@ -333,7 +333,7 @@ class _VoiceInputScreenState extends ConsumerState<VoiceInputScreen>
                 ),
                 const SizedBox(height: 8),
                 TextButton(
-                  onPressed: () => context.pushReplacement('/screen/capture'),
+                  onPressed: () => context.go('/screen/capture'),
                   child: Text(
                     S.pick(lang, en: 'Skip', bn: 'এড়িয়ে যান'),
                     style: const TextStyle(
