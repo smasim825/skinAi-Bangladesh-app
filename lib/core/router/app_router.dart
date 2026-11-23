@@ -39,6 +39,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const HomeScreen(),
           ),
           GoRoute(
+            path: '/screen/capture',
+            builder: (context, state) => const CaptureScreen(),
+          ),
+          GoRoute(
             path: '/ask-ai',
             builder: (context, state) => const AskAiScreen(),
           ),
@@ -51,10 +55,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/screen/voice',
         builder: (context, state) => const VoiceInputScreen(),
-      ),
-      GoRoute(
-        path: '/screen/capture',
-        builder: (context, state) => const CaptureScreen(),
       ),
       GoRoute(
         path: '/screen/processing',
@@ -103,6 +103,7 @@ class _MainShell extends ConsumerWidget {
   final Widget child;
 
   int _selectedIndex(String location) {
+    if (location.startsWith('/screen/capture')) return 1;
     if (location.startsWith('/ask-ai')) return 2;
     if (location.startsWith('/hospitals')) return 3;
     return 0;
@@ -157,7 +158,7 @@ class _MainShell extends ConsumerWidget {
                     context.go('/home');
                     break;
                   case 1:
-                    context.push('/screen/capture');
+                    context.go('/screen/capture');
                     break;
                   case 2:
                     context.go('/ask-ai');
