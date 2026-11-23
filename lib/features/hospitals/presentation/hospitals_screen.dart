@@ -22,14 +22,23 @@ class _HospitalsScreenState extends ConsumerState<HospitalsScreen> {
   @override
   void initState() {
     super.initState();
-    _fetchHospitals();
+    final repo = ref.read(hospitalRepositoryProvider);
+    _hospitals = repo.getInstantHospitals(_selectedDistrict);
+    if (!repo.hasCached(_selectedDistrict)) {
+      _fetchHospitals();
+    }
   }
 
-  Future<void> _fetchHospitals() async {
-    setState(() => _loading = true);
-    final list = await ref
-        .read(hospitalRepositoryProvider)
-        .findByDistrict(_selectedDistrict);
+  Future<void> _fetchHospitals({bool forceRefresh = false}) async {
+    final repo = ref.read(hospitalRepositoryProvider);
+    setState(() {
+      _hospitals = repo.getInstantHospitals(_selectedDistrict);
+      _loading = true;
+    });
+    final list = await repo.findByDistrict(
+      _selectedDistrict,
+      forceRefresh: forceRefresh,
+    );
     if (!mounted) return;
     setState(() {
       _hospitals = list;
@@ -83,12 +92,15 @@ class _HospitalsScreenState extends ConsumerState<HospitalsScreen> {
               },
             ),
           ),
+          if (_loading)
+            const LinearProgressIndicator(
+              minHeight: 2.5,
+              color: AppTheme.primaryTeal,
+            ),
           Expanded(
-            child: _loading
-                ? const Center(child: CircularProgressIndicator())
-                : RefreshIndicator(
-                    onRefresh: _fetchHospitals,
-                    child: ListView.separated(
+            child: RefreshIndicator(
+              onRefresh: () => _fetchHospitals(forceRefresh: true),
+              child: ListView.separated(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                       itemCount: _hospitals.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 10),
@@ -179,7 +191,7 @@ class _HospitalsScreenState extends ConsumerState<HospitalsScreen> {
                         );
                       },
                     ),
-                  ),
+            ),
           ),
         ],
       ),

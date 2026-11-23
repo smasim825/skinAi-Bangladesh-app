@@ -8,20 +8,21 @@ final hospitalRepositoryProvider = Provider<HospitalRepository>((ref) {
   return HospitalRepository(
     Dio(
       BaseOptions(
-        connectTimeout: const Duration(seconds: 15),
-        receiveTimeout: const Duration(seconds: 25),
+        connectTimeout: const Duration(seconds: 6),
+        receiveTimeout: const Duration(seconds: 8),
       ),
     ),
   );
 });
 
 /// Finds nearby hospitals in Bangladesh using OpenStreetMap Overpass API,
-/// matching `map/hospital_finder.py` in the backend repo, with the same
-/// DGHS division-level Medical College Hospital fallback when Overpass is slow/offline.
+/// matching `map/hospital_finder.py` in the backend repo, with instant
+/// DGHS division-level Medical College Hospital fallback and per-district caching.
 class HospitalRepository {
   HospitalRepository(this._dio);
 
   final Dio _dio;
+  final Map<String, List<HospitalInfo>> _cache = {};
 
   static const _overpassUrl = 'https://overpass-api.de/api/interpreter';
 
@@ -134,22 +135,33 @@ class HospitalRepository {
     ),
   ];
 
+  /// Returns cached hospitals if available, otherwise instant DGHS fallback.
+  List<HospitalInfo> getInstantHospitals(String district, {int limit = 5}) {
+    final cached = _cache[district];
+    if (cached != null && cached.isNotEmpty) return cached;
+    final coords = districtCoords[district] ?? (23.8103, 90.4125);
+    return _nearestFallback(coords.$1, coords.$2, limit: limit);
+  }
+
+  bool hasCached(String district) => _cache.containsKey(district);
+
   Future<List<HospitalInfo>> findByDistrict(
     String district, {
     int limit = 8,
+    bool forceRefresh = false,
   }) async {
+    if (!forceRefresh && _cache.containsKey(district)) {
+      return _cache[district]!;
+    }
+
     final coords = districtCoords[district] ?? (23.8103, 90.4125);
     final lat = coords.$1;
     final lon = coords.$2;
 
     final query = '''
-[out:json][timeout:15];
-(
-  node["amenity"="hospital"](around:20000,$lat,$lon);
-  way["amenity"="hospital"](around:20000,$lat,$lon);
-  node["amenity"="clinic"](around:15000,$lat,$lon);
-);
-out center $limit;
+[out:json][timeout:6];
+node["amenity"="hospital"](around:15000,$lat,$lon);
+out $limit;
 ''';
 
     try {
@@ -193,7 +205,9 @@ out center $limit;
 
       if (results.isNotEmpty) {
         results.sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
-        return results.take(limit).toList();
+        final trimmed = results.take(limit).toList();
+        _cache[district] = trimmed;
+        return trimmed;
       }
     } catch (_) {
       // Fall back to static DGHS division hospitals below.
