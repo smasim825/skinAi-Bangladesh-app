@@ -143,6 +143,7 @@ class _MainShell extends ConsumerWidget {
                 ),
                 Expanded(
                   child: Center(
+                    heightFactor: 1.0,
                     child: Material(
                       color: AppTheme.primaryTeal,
                       borderRadius: BorderRadius.circular(16),
