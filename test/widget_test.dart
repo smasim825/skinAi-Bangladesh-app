@@ -17,7 +17,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(Image), findsOneWidget);
+    expect(find.byType(Image), findsNWidgets(2));
     expect(find.text('Start Skin Screening'), findsOneWidget);
     expect(find.text('Speak Symptoms'), findsOneWidget);
     expect(find.text('Voice Input'), findsOneWidget);

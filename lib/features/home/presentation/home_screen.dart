@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skinai_bangladesh/core/constants/condition_info.dart';
 import 'package:skinai_bangladesh/core/localization/app_strings.dart';
-import 'package:skinai_bangladesh/core/network/connectivity_service.dart';
 import 'package:skinai_bangladesh/core/theme/app_theme.dart';
 import 'package:skinai_bangladesh/core/widgets/medical_disclaimer_banner.dart';
 
@@ -13,14 +12,13 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lang = ref.watch(languageProvider);
-    final isOnline = ref.watch(connectivityStreamProvider).valueOrNull ?? true;
 
     return Scaffold(
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
           children: [
-            // Custom Top Bar matching mockup: Logo | Online/Offline pill | বাং/EN | Profile
+            // Top Bar: Logo | বাং/EN | Profile
             Row(
               children: [
                 Expanded(
@@ -52,55 +50,13 @@ class HomeScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-                // Online / Offline Pill
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: isOnline
-                        ? AppTheme.softTealBg
-                        : const Color(0xFFFDECEA),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: isOnline
-                          ? AppTheme.primaryTeal.withValues(alpha: 0.3)
-                          : const Color(0xFFF5C2C7),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        isOnline ? Icons.wifi_rounded : Icons.wifi_off_rounded,
-                        size: 13,
-                        color: isOnline
-                            ? AppTheme.primaryTeal
-                            : AppTheme.tierUrgent,
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        isOnline
-                            ? S.pick(lang, en: 'Online', bn: 'অনলাইন')
-                            : S.pick(lang, en: 'Offline', bn: 'অফলাইন'),
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                          color: isOnline
-                              ? AppTheme.primaryTeal
-                              : AppTheme.tierUrgent,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 6),
                 // বাং / EN Toggle Pill
                 InkWell(
                   onTap: () => ref.read(languageProvider.notifier).toggle(),
                   borderRadius: BorderRadius.circular(20),
                   child: Container(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
@@ -109,21 +65,21 @@ class HomeScreen extends ConsumerWidget {
                     child: const Text(
                       'বাং / EN',
                       style: TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: AppTheme.textPrimary,
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
                 // Profile Button
                 InkWell(
                   onTap: () => context.push('/profile'),
                   borderRadius: BorderRadius.circular(20),
                   child: Container(
-                    width: 34,
-                    height: 34,
+                    width: 36,
+                    height: 36,
                     decoration: BoxDecoration(
                       color: AppTheme.surfaceAlt,
                       shape: BoxShape.circle,
@@ -131,7 +87,7 @@ class HomeScreen extends ConsumerWidget {
                     ),
                     child: const Icon(
                       Icons.person_rounded,
-                      size: 19,
+                      size: 20,
                       color: AppTheme.textSecondary,
                     ),
                   ),
@@ -140,79 +96,105 @@ class HomeScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 14),
 
-            // Hero Card: AI Skin Screening with Scan Frame Graphic
+            // Hero Card with website hero_skin.jpg + scan reticle overlay
             GestureDetector(
               onTap: () => context.push('/screen/capture'),
-              child: Container(
-                height: 148,
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(18),
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Color(0xFFF0FDF9),
-                      Color(0xFFCCFBF1),
-                      Color(0xFF0E7C6B),
-                    ],
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: Container(
+                  height: 156,
+                  decoration: BoxDecoration(
+                    border: Border.all(color: AppTheme.borderLight),
+                    borderRadius: BorderRadius.circular(18),
                   ),
-                  border: Border.all(color: AppTheme.borderLight),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            S.pick(
-                              lang,
-                              en: 'AI Skin\nScreening',
-                              bn: 'এআই ত্বক\nস্ক্রিনিং',
-                            ),
-                            style: const TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w800,
-                              height: 1.15,
-                              color: AppTheme.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            S.pick(
-                              lang,
-                              en: 'Cloud BD-SkinNet · 7 conditions',
-                              bn: 'ক্লাউড BD-SkinNet · ৭টি চর্মরোগ',
-                            ),
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: AppTheme.primaryTealDark,
-                            ),
-                          ),
-                        ],
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.asset(
+                        'assets/images/hero_skin.jpg',
+                        fit: BoxFit.cover,
+                        alignment: Alignment.centerRight,
                       ),
-                    ),
-                    Container(
-                      width: 96,
-                      height: 96,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.22),
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.8),
-                          width: 2,
+                      // Soft left-to-right gradient for crisp text contrast
+                      Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            stops: const [0.0, 0.45, 0.85, 1.0],
+                            colors: [
+                              const Color(0xFFF3F6F5),
+                              const Color(0xFFF3F6F5).withValues(alpha: 0.92),
+                              const Color(0xFFF3F6F5).withValues(alpha: 0.18),
+                              Colors.transparent,
+                            ],
+                          ),
                         ),
                       ),
-                      child: const Icon(
-                        Icons.center_focus_strong_rounded,
-                        size: 46,
-                        color: Colors.white,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 16,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              flex: 6,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    S.pick(
+                                      lang,
+                                      en: 'AI Skin\nScreening',
+                                      bn: 'এআই ত্বক\nস্ক্রিনিং',
+                                    ),
+                                    style: const TextStyle(
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.w800,
+                                      height: 1.15,
+                                      color: AppTheme.textPrimary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    S.pick(
+                                      lang,
+                                      en: '7 conditions · Cloud AI',
+                                      bn: '৭টি চর্মরোগ · ক্লাউড এআই',
+                                    ),
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppTheme.primaryTealDark,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Expanded(
+                              flex: 4,
+                              child: Center(
+                                child: Container(
+                                  width: 76,
+                                  height: 76,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                      color:
+                                          Colors.white.withValues(alpha: 0.9),
+                                      width: 1.8,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -253,7 +235,7 @@ class HomeScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 16),
 
-            // 2x2 Feature Grid matching mockup
+            // 2x2 Feature Grid
             GridView.count(
               crossAxisCount: 2,
               shrinkWrap: true,
@@ -270,18 +252,23 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 _FeatureTile(
                   icon: Icons.assignment_outlined,
-                  title:
-                      S.pick(lang, en: 'Doctor Referral', bn: 'ডাক্তার রেফারেল'),
+                  title: S.pick(
+                    lang,
+                    en: 'Doctor Referral',
+                    bn: 'ডাক্তার রেফারেল',
+                  ),
                   onTap: () => context.push('/history'),
                 ),
                 _FeatureTile(
                   icon: Icons.insights_rounded,
-                  title: S.pick(lang, en: 'Health Insights', bn: 'স্বাস্থ্য তথ্য'),
+                  title:
+                      S.pick(lang, en: 'Health Insights', bn: 'স্বাস্থ্য তথ্য'),
                   onTap: () => context.push('/health-info'),
                 ),
                 _FeatureTile(
                   icon: Icons.cloud_off_outlined,
-                  title: S.pick(lang, en: 'Offline Support', bn: 'অফলাইন সহায়তা'),
+                  title:
+                      S.pick(lang, en: 'Offline Support', bn: 'অফলাইন সহায়তা'),
                   onTap: () => context.push('/how-it-works'),
                 ),
               ],
