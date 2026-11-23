@@ -23,46 +23,33 @@ class HomeScreen extends ConsumerWidget {
             // Custom Top Bar matching mockup: Logo | Online/Offline pill | বাং/EN | Profile
             Row(
               children: [
-                Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: AppTheme.softTealBg,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: AppTheme.primaryTeal.withValues(alpha: 0.25),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Image.asset(
+                      'assets/images/logo_horizontal.png',
+                      height: 36,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) => Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Image.asset(
+                            'assets/images/logo_icon.png',
+                            height: 32,
+                            width: 32,
+                          ),
+                          const SizedBox(width: 8),
+                          const Text(
+                            'SkinAI Bangladesh',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              color: AppTheme.textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  child: const Icon(
-                    Icons.health_and_safety_rounded,
-                    color: AppTheme.primaryTeal,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'SkinAI',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          color: AppTheme.textPrimary,
-                          height: 1.05,
-                        ),
-                      ),
-                      Text(
-                        'BANGLADESH',
-                        style: TextStyle(
-                          fontSize: 9,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.1,
-                          color: AppTheme.primaryTeal,
-                        ),
-                      ),
-                    ],
                   ),
                 ),
                 // Online / Offline Pill

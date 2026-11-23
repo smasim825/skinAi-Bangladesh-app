@@ -17,8 +17,7 @@ void main() {
       ),
     );
 
-    expect(find.text('SkinAI'), findsOneWidget);
-    expect(find.text('BANGLADESH'), findsOneWidget);
+    expect(find.byType(Image), findsOneWidget);
     expect(find.text('Start Skin Screening'), findsOneWidget);
     expect(find.text('Speak Symptoms'), findsOneWidget);
     expect(find.text('Voice Input'), findsOneWidget);
