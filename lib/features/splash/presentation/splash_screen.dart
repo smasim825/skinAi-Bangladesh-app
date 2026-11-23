@@ -4,10 +4,16 @@ import 'package:go_router/go_router.dart';
 import 'package:skinai_bangladesh/core/localization/app_strings.dart';
 import 'package:skinai_bangladesh/core/network/api_exception.dart';
 import 'package:skinai_bangladesh/core/theme/app_theme.dart';
+import 'package:skinai_bangladesh/core/widgets/smooth_entrance.dart';
 import 'package:skinai_bangladesh/features/onboarding/data/onboarding_preferences.dart';
 import 'package:skinai_bangladesh/features/screening/data/screening_repository.dart';
 import 'package:skinai_bangladesh/features/screening/domain/screening_models.dart';
 
+/// Splash screen featuring the multi-phase starting entrance animation adapted
+/// from StudentOS:
+/// 1. Icon scales & fades in at center (easeOutBack)
+/// 2. Icon shifts left as "SkinAI Bangladesh" slides in from the left
+/// 3. Combined emblem glides upward as status & cloud check fade in below
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
@@ -15,7 +21,17 @@ class SplashScreen extends ConsumerStatefulWidget {
   ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends ConsumerState<SplashScreen> {
+class _SplashScreenState extends ConsumerState<SplashScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _animController;
+  late final Animation<double> _iconFadeAnim;
+  late final Animation<double> _iconScaleAnim;
+  late final Animation<double> _iconShiftToLeftAnim;
+  late final Animation<double> _textFadeAnim;
+  late final Animation<double> _textSlideInAnim;
+  late final Animation<double> _logoShiftUpAnim;
+  late final Animation<double> _statusFadeSlideAnim;
+
   bool _checking = true;
   HealthStatus? _health;
   String? _errorMsg;
@@ -23,7 +39,48 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   @override
   void initState() {
     super.initState();
+    _animController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2400),
+    );
+
+    _iconFadeAnim = CurvedAnimation(
+      parent: _animController,
+      curve: const Interval(0.00, 0.22, curve: Curves.easeOut),
+    );
+    _iconScaleAnim = CurvedAnimation(
+      parent: _animController,
+      curve: const Interval(0.00, 0.32, curve: Curves.easeOutBack),
+    );
+    _iconShiftToLeftAnim = CurvedAnimation(
+      parent: _animController,
+      curve: const Interval(0.30, 0.58, curve: Curves.easeInOutCubicEmphasized),
+    );
+    _textFadeAnim = CurvedAnimation(
+      parent: _animController,
+      curve: const Interval(0.34, 0.56, curve: Curves.easeOut),
+    );
+    _textSlideInAnim = CurvedAnimation(
+      parent: _animController,
+      curve: const Interval(0.30, 0.58, curve: Curves.easeOutCubic),
+    );
+    _logoShiftUpAnim = CurvedAnimation(
+      parent: _animController,
+      curve: const Interval(0.64, 0.92, curve: Curves.easeInOutCubicEmphasized),
+    );
+    _statusFadeSlideAnim = CurvedAnimation(
+      parent: _animController,
+      curve: const Interval(0.72, 1.00, curve: Curves.easeOutCubic),
+    );
+
+    _animController.forward();
     _initApp();
+  }
+
+  @override
+  void dispose() {
+    _animController.dispose();
+    super.dispose();
   }
 
   Future<void> _initApp() async {
@@ -35,13 +92,17 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     final lang = ref.read(languageProvider);
 
     try {
-      final health = await ref.read(screeningRepositoryProvider).checkHealth();
+      final results = await Future.wait([
+        ref.read(screeningRepositoryProvider).checkHealth(),
+        Future<void>.delayed(const Duration(milliseconds: 2450)),
+      ]);
+      final health = results[0] as HealthStatus;
       if (!mounted) return;
       setState(() {
         _health = health;
         _checking = false;
       });
-      await Future<void>.delayed(const Duration(milliseconds: 650));
+      await Future<void>.delayed(const Duration(milliseconds: 450));
       if (!mounted) return;
       await _navigateNext();
     } on ApiException catch (e) {
@@ -85,175 +146,244 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color(0xFF0A5C5B),
+              AppTheme.primaryTealDark,
               AppTheme.primaryTeal,
-              AppTheme.primaryBlue,
+              Color(0xFF0A4D44),
             ],
           ),
         ),
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 28),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Spacer(),
-                Container(
-                  width: 100,
-                  height: 100,
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(28),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.14),
-                        blurRadius: 18,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
-                  ),
-                  child: Image.asset(
-                    'assets/images/logo_icon.png',
-                    fit: BoxFit.contain,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                const Text(
-                  'SkinAI Bangladesh',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 28,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.5,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  S.pick(
-                    lang,
-                    en: 'AI-Assisted Skin Condition Screening',
-                    bn: 'এআই-সহায়তায় চর্মরোগের প্রাথমিক স্ক্রিনিং',
-                  ),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.9),
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const Spacer(),
-                if (_checking) ...[
-                  const SizedBox(
-                    width: 28,
-                    height: 28,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.8,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    S.pick(
-                      lang,
-                      en: 'Checking cloud AI server...',
-                      bn: 'ক্লাউড এআই সার্ভার যাচাই করা হচ্ছে...',
-                    ),
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.85),
-                      fontSize: 13,
-                    ),
-                  ),
-                ] else if (_health != null) ...[
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.check_circle_rounded,
-                          color: Colors.white, size: 18),
-                      const SizedBox(width: 8),
-                      Text(
-                        _health!.modelLoaded
-                            ? S.pick(
-                                lang,
-                                en: 'Cloud AI model ready',
-                                bn: 'ক্লাউড এআই মডেল প্রস্তুত',
-                              )
-                            : S.pick(
-                                lang,
-                                en: 'Connected (AI model warming up)',
-                                bn: 'সংযুক্ত (এআই মডেল প্রস্তুত হচ্ছে)',
-                              ),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ] else if (_errorMsg != null) ...[
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Column(
-                      children: [
-                        Text(
-                          _errorMsg!,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
+            child: AnimatedBuilder(
+              animation: _animController,
+              builder: (context, _) {
+                final iconOffsetX = -68.0 * _iconShiftToLeftAnim.value;
+                final logoOffsetY = -28.0 * _logoShiftUpAnim.value;
+
+                return Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Spacer(),
+                    Transform.translate(
+                      offset: Offset(0, logoOffsetY),
+                      child: SizedBox(
+                        height: 110,
+                        child: Stack(
+                          alignment: Alignment.center,
                           children: [
-                            Expanded(
-                              child: OutlinedButton(
-                                onPressed: _initApp,
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: Colors.white,
-                                  side: const BorderSide(color: Colors.white),
-                                  minimumSize: const Size.fromHeight(42),
-                                ),
-                                child: Text(
-                                  S.pick(lang, en: 'Retry', bn: 'আবার চেষ্টা'),
+                            // Icon scales in at center then shifts left
+                            Transform.translate(
+                              offset: Offset(iconOffsetX, 0),
+                              child: Opacity(
+                                opacity: _iconFadeAnim.value.clamp(0.0, 1.0),
+                                child: Transform.scale(
+                                  scale: _iconScaleAnim.value,
+                                  child: Container(
+                                    width: 78,
+                                    height: 78,
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(22),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black
+                                              .withValues(alpha: 0.16),
+                                          blurRadius: 18,
+                                          offset: const Offset(0, 8),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Image.asset(
+                                      'assets/images/logo_icon.png',
+                                      fit: BoxFit.contain,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: ElevatedButton(
-                                onPressed: _navigateNext,
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.white,
-                                  foregroundColor: AppTheme.primaryTeal,
-                                  minimumSize: const Size.fromHeight(42),
-                                ),
-                                child: Text(
-                                  S.pick(
-                                    lang,
-                                    en: 'Continue',
-                                    bn: 'এগিয়ে যান',
-                                  ),
+                            // Title slides in beside the icon
+                            Transform.translate(
+                              offset: Offset(
+                                48.0 + (26.0 * (1 - _textSlideInAnim.value)),
+                                0,
+                              ),
+                              child: Opacity(
+                                opacity: _textFadeAnim.value.clamp(0.0, 1.0),
+                                child: const Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'SkinAI',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 28,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: -0.5,
+                                        height: 1.05,
+                                      ),
+                                    ),
+                                    Text(
+                                      'BANGLADESH',
+                                      style: TextStyle(
+                                        color: Color(0xFFB2DFDB),
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 2.0,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),
                           ],
                         ),
-                      ],
+                      ),
                     ),
-                  ),
-                ],
-                const SizedBox(height: 36),
-              ],
+                    const SizedBox(height: 8),
+                    SmoothEntrance(
+                      delay: const Duration(milliseconds: 900),
+                      child: Text(
+                        S.pick(
+                          lang,
+                          en: 'AI-Assisted Skin Condition Screening',
+                          bn: 'এআই-সহায়তায় চর্মরোগের প্রাথমিক স্ক্রিনিং',
+                        ),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.9),
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    Opacity(
+                      opacity: _statusFadeSlideAnim.value.clamp(0.0, 1.0),
+                      child: Transform.translate(
+                        offset: Offset(
+                          0,
+                          18 * (1 - _statusFadeSlideAnim.value),
+                        ),
+                        child: _buildStatusSection(lang),
+                      ),
+                    ),
+                    const SizedBox(height: 36),
+                  ],
+                );
+              },
             ),
           ),
         ),
       ),
     );
+  }
+
+  Widget _buildStatusSection(AppLanguage lang) {
+    if (_checking) {
+      return Column(
+        children: [
+          const SizedBox(
+            width: 26,
+            height: 26,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.6,
+              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            S.pick(
+              lang,
+              en: 'Checking cloud AI server...',
+              bn: 'ক্লাউড এআই সার্ভার যাচাই করা হচ্ছে...',
+            ),
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.85),
+              fontSize: 13,
+            ),
+          ),
+        ],
+      );
+    }
+
+    if (_health != null) {
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.check_circle_rounded, color: Colors.white, size: 18),
+          const SizedBox(width: 8),
+          Text(
+            _health!.modelLoaded
+                ? S.pick(
+                    lang,
+                    en: 'Cloud AI model ready',
+                    bn: 'ক্লাউড এআই মডেল প্রস্তুত',
+                  )
+                : S.pick(
+                    lang,
+                    en: 'Connected (AI model warming up)',
+                    bn: 'সংযুক্ত (এআই মডেল প্রস্তুত হচ্ছে)',
+                  ),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      );
+    }
+
+    if (_errorMsg != null) {
+      return Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Column(
+          children: [
+            Text(
+              _errorMsg!,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white, fontSize: 13),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: _initApp,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: const BorderSide(color: Colors.white),
+                      minimumSize: const Size.fromHeight(42),
+                    ),
+                    child: Text(S.pick(lang, en: 'Retry', bn: 'আবার চেষ্টা')),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: _navigateNext,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: AppTheme.primaryTeal,
+                      minimumSize: const Size.fromHeight(42),
+                    ),
+                    child: Text(S.pick(lang, en: 'Continue', bn: 'এগিয়ে যান')),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+
+    return const SizedBox.shrink();
   }
 }
