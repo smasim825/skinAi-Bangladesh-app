@@ -144,30 +144,73 @@ class HomeScreen extends ConsumerWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Text(
-                                    S.pick(
-                                      lang,
-                                      en: 'AI Skin\nScreening',
-                                      bn: 'এআই ত্বক\nস্ক্রিনিং',
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
                                     ),
-                                    style: const TextStyle(
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.w800,
-                                      height: 1.15,
-                                      color: AppTheme.textPrimary,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(alpha: 0.9),
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(
+                                        color: AppTheme.primaryTeal
+                                            .withValues(alpha: 0.25),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      S.pick(
+                                        lang,
+                                        en: 'AI Screening & Triage',
+                                        bn: 'এআই স্ক্রিনিং ও ট্রায়াজ',
+                                      ),
+                                      style: const TextStyle(
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppTheme.primaryTeal,
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(height: 6),
+                                  Text.rich(
+                                    TextSpan(
+                                      style: const TextStyle(
+                                        fontSize: 18.5,
+                                        fontWeight: FontWeight.w800,
+                                        height: 1.15,
+                                        color: AppTheme.textPrimary,
+                                      ),
+                                      children: [
+                                        TextSpan(
+                                          text: S.pick(
+                                            lang,
+                                            en: 'AI Skin Screening.\nFind the ',
+                                            bn: 'এআই ত্বক স্ক্রিনিং।\nসঠিক ',
+                                          ),
+                                        ),
+                                        TextSpan(
+                                          text: S.pick(
+                                            lang,
+                                            en: 'Right Care',
+                                            bn: 'চিকিৎসা নিন',
+                                          ),
+                                          style: const TextStyle(
+                                            color: AppTheme.primaryTeal,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 5),
                                   Text(
                                     S.pick(
                                       lang,
-                                      en: '7 conditions · Cloud AI',
-                                      bn: '৭টি চর্মরোগ · ক্লাউড এআই',
+                                      en: 'Early screening & guidance.',
+                                      bn: 'প্রাথমিক স্ক্রিনিং ও পরামর্শ।',
                                     ),
                                     style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppTheme.primaryTealDark,
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppTheme.textSecondary,
                                     ),
                                   ),
                                 ],
