@@ -29,12 +29,18 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
   final ImagePicker _picker = ImagePicker();
   final WebSpeechRecognizer _speechRecognizer = WebSpeechRecognizer();
   final TextEditingController _historyTextController = TextEditingController();
+  final TextEditingController _nameController = TextEditingController();
   final TextEditingController _ageController = TextEditingController();
+  final TextEditingController _complaintController = TextEditingController();
+  final TextEditingController _symptomsController = TextEditingController();
+  final TextEditingController _areaController = TextEditingController();
+  final TextEditingController _progressionController = TextEditingController();
+  final TextEditingController _durationController = TextEditingController();
+  final TextEditingController _treatmentController = TextEditingController();
 
   int _currentStep = 0; // 0 = Voice Input, 1 = Patient Data, 2 = Skin Photo
   bool _isListening = false;
   String? _voiceError;
-  String _gender = 'Male';
 
   String? _activeFilePath;
   bool _processingImage = false;
@@ -43,7 +49,14 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
   void dispose() {
     _speechRecognizer.stop();
     _historyTextController.dispose();
+    _nameController.dispose();
     _ageController.dispose();
+    _complaintController.dispose();
+    _symptomsController.dispose();
+    _areaController.dispose();
+    _progressionController.dispose();
+    _durationController.dispose();
+    _treatmentController.dispose();
     super.dispose();
   }
 
@@ -145,8 +158,12 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
   void _useDemoClipText() {
     setState(() {
       _historyTextController.text = 'Rahim, 35, itchy rash for 5 days';
+      _nameController.text = 'Rahim';
       _ageController.text = '35';
-      _gender = 'Male';
+      _complaintController.text = 'Itching rash';
+      _symptomsController.text = 'itching, redness';
+      _durationController.text = '5 days';
+      _treatmentController.text = 'None';
       _voiceError = null;
     });
   }
@@ -632,7 +649,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
     );
   }
 
-  // --- Step 2 UI: Patient Data & Warning Signs ---
+  // --- Step 2 UI: Patient Data (matches website form) ---
   Widget _buildStep2PatientData(AppLanguage lang, ScreeningState state) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
@@ -670,64 +687,205 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                       ),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: Text(
-                          S.pick(
-                            lang,
-                            en: 'Patient Data & Warning Signs',
-                            bn: 'রোগীর তথ্য ও সতর্ক লক্ষণ',
-                          ),
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                            color: AppTheme.textPrimary,
-                          ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(
+                                  Icons.person_outline_rounded,
+                                  size: 16,
+                                  color: AppTheme.textPrimary,
+                                ),
+                                const SizedBox(width: 5),
+                                Text(
+                                  S.pick(
+                                    lang,
+                                    en: 'Patient Data',
+                                    bn: 'রোগীর তথ্য',
+                                  ),
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppTheme.textPrimary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Text(
+                              S.pick(
+                                lang,
+                                en: 'রোগীর তথ্য · auto-filled from voice or manual',
+                                bn: 'ভয়েস থেকে স্বয়ংক্রিয় বা হাতে পূরণ করুন',
+                              ),
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                color: AppTheme.textSecondary,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  S.pick(
+                    lang,
+                    en: 'Review and edit the patient history before continuing.',
+                    bn: 'পরবর্তী ধাপে যাওয়ার আগে রোগীর তথ্য যাচাই করুন।',
+                  ),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppTheme.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 14),
                 Row(
                   children: [
                     Expanded(
-                      child: TextField(
-                        controller: _ageController,
-                        keyboardType: TextInputType.number,
-                        decoration: InputDecoration(
-                          labelText: S.pick(lang, en: 'Age', bn: 'বয়স'),
-                          hintText: 'e.g. 28',
-                        ),
+                      child: _FormFieldBox(
+                        label: 'PATIENT NAME *',
+                        controller: _nameController,
+                        hint: 'e.g. Rahim',
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: DropdownButtonFormField<String>(
-                        initialValue: _gender,
-                        decoration: InputDecoration(
-                          labelText: S.pick(lang, en: 'Gender', bn: 'লিঙ্গ'),
-                        ),
-                        items: const [
-                          DropdownMenuItem(value: 'Male', child: Text('Male')),
-                          DropdownMenuItem(
-                              value: 'Female', child: Text('Female')),
-                          DropdownMenuItem(value: 'Other', child: Text('Other')),
-                        ],
-                        onChanged: (v) {
-                          if (v != null) setState(() => _gender = v);
-                        },
+                      child: _FormFieldBox(
+                        label: 'PATIENT AGE *',
+                        controller: _ageController,
+                        hint: 'e.g. 35',
+                        keyboardType: TextInputType.number,
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _FormFieldBox(
+                        label: 'CHIEF COMPLAINT *',
+                        controller: _complaintController,
+                        hint: 'e.g. Itching rash',
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _FormFieldBox(
+                        label: 'SYMPTOMS *',
+                        controller: _symptomsController,
+                        hint: 'e.g. itching, redness',
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _FormFieldBox(
+                        label: 'AFFECTED AREA',
+                        controller: _areaController,
+                        hint: 'e.g. Arm, abdomen',
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _FormFieldBox(
+                        label: 'PROGRESSION',
+                        controller: _progressionController,
+                        hint: 'e.g. spreading',
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _FormFieldBox(
+                        label: 'DURATION *',
+                        controller: _durationController,
+                        hint: 'e.g. 5 days',
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _FormFieldBox(
+                        label: 'PREVIOUS TREATMENT',
+                        controller: _treatmentController,
+                        hint: 'e.g. None',
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  S.pick(
+                    lang,
+                    en: 'Warning Signs (Safety Floor)',
+                    bn: 'সতর্ক লক্ষণ (সেফটি ফ্লোর)',
+                  ),
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _RedFlagChip(
+                      label: 'Fever / জ্বর',
+                      selected: state.redFlags.contains('fever'),
+                      onSelected: () => ref
+                          .read(screeningControllerProvider.notifier)
+                          .toggleRedFlag('fever'),
+                    ),
+                    _RedFlagChip(
+                      label: 'Spreading fast / দ্রুত ছড়াচ্ছে',
+                      selected: state.redFlags.contains('spreading'),
+                      onSelected: () => ref
+                          .read(screeningControllerProvider.notifier)
+                          .toggleRedFlag('spreading'),
+                    ),
+                    _RedFlagChip(
+                      label: 'Severe pain / তীব্র ব্যথা',
+                      selected: state.redFlags.contains('pain'),
+                      onSelected: () => ref
+                          .read(screeningControllerProvider.notifier)
+                          .toggleRedFlag('pain'),
+                    ),
+                    _RedFlagChip(
+                      label: 'Bleeding / রক্তপাত',
+                      selected: state.redFlags.contains('bleeding'),
+                      onSelected: () => ref
+                          .read(screeningControllerProvider.notifier)
+                          .toggleRedFlag('bleeding'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'DISTRICT / জেলা',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.4,
+                    color: AppTheme.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 6),
                 DropdownButtonFormField<String>(
                   initialValue: state.district,
-                  decoration: InputDecoration(
-                    labelText: S.pick(
-                      lang,
-                      en: 'District (for local care guidance)',
-                      bn: 'জেলা (নিকটস্থ সেবার জন্য)',
-                    ),
+                  decoration: const InputDecoration(
+                    filled: true,
+                    fillColor: AppTheme.surfaceAlt,
                   ),
                   items: AppConstants.bangladeshDistricts
                       .map((d) => DropdownMenuItem(value: d, child: Text(d)))
@@ -740,75 +898,31 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                     }
                   },
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  S.pick(
-                    lang,
-                    en: 'Any Warning Signs? (Optional)',
-                    bn: 'কোনো সতর্ক লক্ষণ আছে কি? (ঐচ্ছিক)',
-                  ),
-                  style: const TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    _RedFlagChip(
-                      label: S.pick(lang, en: 'Fever', bn: 'জ্বর'),
-                      selected: state.redFlags.contains('fever'),
-                      onSelected: () => ref
-                          .read(screeningControllerProvider.notifier)
-                          .toggleRedFlag('fever'),
-                    ),
-                    _RedFlagChip(
-                      label:
-                          S.pick(lang, en: 'Spreading fast', bn: 'দ্রুত ছড়াচ্ছে'),
-                      selected: state.redFlags.contains('spreading'),
-                      onSelected: () => ref
-                          .read(screeningControllerProvider.notifier)
-                          .toggleRedFlag('spreading'),
-                    ),
-                    _RedFlagChip(
-                      label: S.pick(lang, en: 'Severe pain', bn: 'তীব্র ব্যথা'),
-                      selected: state.redFlags.contains('pain'),
-                      onSelected: () => ref
-                          .read(screeningControllerProvider.notifier)
-                          .toggleRedFlag('pain'),
-                    ),
-                    _RedFlagChip(
-                      label: S.pick(lang, en: 'Bleeding', bn: 'রক্তপাত'),
-                      selected: state.redFlags.contains('bleeding'),
-                      onSelected: () => ref
-                          .read(screeningControllerProvider.notifier)
-                          .toggleRedFlag('bleeding'),
-                    ),
-                  ],
-                ),
                 const SizedBox(height: 18),
                 Row(
                   children: [
                     Expanded(
-                      flex: 3,
+                      flex: 4,
                       child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(horizontal: 8),
                         ),
                         onPressed: () => setState(() => _currentStep = 0),
-                        child: Text(
-                          S.pick(lang, en: 'Back', bn: 'পিছনে'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            S.pick(
+                              lang,
+                              en: '← Back to Voice',
+                              bn: '← ভয়েস ধাপে',
+                            ),
+                          ),
                         ),
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      flex: 7,
+                      flex: 6,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -822,8 +936,8 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                               Text(
                                 S.pick(
                                   lang,
-                                  en: 'Continue to Photo',
-                                  bn: 'ছবি ধাপে যান',
+                                  en: 'Save & Continue to Photo',
+                                  bn: 'সংরক্ষণ ও ছবি ধাপ',
                                 ),
                               ),
                               const SizedBox(width: 6),
@@ -1163,6 +1277,59 @@ class _StepTab extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _FormFieldBox extends StatelessWidget {
+  const _FormFieldBox({
+    required this.label,
+    required this.controller,
+    required this.hint,
+    this.keyboardType,
+  });
+
+  final String label;
+  final TextEditingController controller;
+  final String hint;
+  final TextInputType? keyboardType;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: 10.5,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.3,
+            color: AppTheme.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 5),
+        TextField(
+          controller: controller,
+          keyboardType: keyboardType,
+          style: const TextStyle(fontSize: 13.5),
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: const TextStyle(
+              fontSize: 13,
+              color: AppTheme.textSecondary,
+            ),
+            filled: true,
+            fillColor: AppTheme.surfaceAlt,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 11,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
