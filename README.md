@@ -65,6 +65,12 @@ Production-quality Flutter mobile client for **SkinAI Bangladesh**, an AI-assist
    flutter run --dart-define-from-file=.env
    ```
 
+6. **Run on Chrome Web with automatic Hot Reload (fixed port `8250`):**
+   ```bash
+   ./scripts/dev_web.sh
+   ```
+   *(Automatically triggers Hot Reload whenever any file in `lib/` changes.)*
+
 ---
 
 ## Building the Release Android APK
