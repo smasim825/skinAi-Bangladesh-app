@@ -164,17 +164,21 @@ class _WelcomeLanguageSlide extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-          Text(
-            S.pick(
-              lang,
-              en: 'Easy Skin Check',
-              bn: 'সহজ ত্বক পরীক্ষা',
-            ),
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 23,
-              fontWeight: FontWeight.w800,
-              color: AppTheme.textPrimary,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              S.pick(
+                lang,
+                en: 'Easy Skin Check',
+                bn: 'সহজ ত্বক পরীক্ষা',
+              ),
+              maxLines: 1,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 21,
+                fontWeight: FontWeight.w800,
+                color: AppTheme.textPrimary,
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -314,13 +318,17 @@ class _OnboardingSlide extends StatelessWidget {
             child: Icon(icon, size: 46, color: AppTheme.primaryTeal),
           ),
           const SizedBox(height: 28),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              color: AppTheme.textPrimary,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              title,
+              maxLines: 1,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.w800,
+                color: AppTheme.textPrimary,
+              ),
             ),
           ),
           const SizedBox(height: 14),
@@ -366,17 +374,21 @@ class _ConsentSlide extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Center(
-            child: Text(
-              S.pick(
-                lang,
-                en: 'Medical Disclaimer & Privacy',
-                bn: 'চিকিৎসা সতর্কতা ও গোপনীয়তা',
-              ),
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 21,
-                fontWeight: FontWeight.w800,
-                color: AppTheme.textPrimary,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                S.pick(
+                  lang,
+                  en: 'Medical Disclaimer & Privacy',
+                  bn: 'চিকিৎসা সতর্কতা ও গোপনীয়তা',
+                ),
+                maxLines: 1,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 19,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.textPrimary,
+                ),
               ),
             ),
           ),
