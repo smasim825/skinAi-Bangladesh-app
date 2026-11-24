@@ -243,38 +243,72 @@ class HomeScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
 
-            // Primary CTA: Start Skin Screening
-            ElevatedButton.icon(
+            // Primary CTA: Start Skin Screening -> (activates Scan tab)
+            ElevatedButton(
               onPressed: () => context.go('/screen/capture'),
-              icon: const Icon(Icons.camera_alt_rounded, size: 20),
-              label: Text(
-                S.pick(
-                  lang,
-                  en: 'Start Skin Screening',
-                  bn: 'স্কিন স্ক্রিনিং শুরু করুন',
-                ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    S.pick(
+                      lang,
+                      en: 'Start Skin Screening',
+                      bn: 'স্কিন স্ক্রিনিং শুরু করুন',
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.arrow_forward_rounded, size: 19),
+                ],
               ),
             ),
             const SizedBox(height: 10),
 
-            // Secondary Soft Mint CTA: Speak Symptoms
-            ElevatedButton.icon(
-              onPressed: () => context.push('/screen/voice'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.softTealBg,
-                foregroundColor: AppTheme.primaryTealDark,
-                side: BorderSide(
-                  color: AppTheme.primaryTeal.withValues(alpha: 0.22),
-                ),
+            // Secondary CTA: Explore Skin Guide
+            OutlinedButton.icon(
+              onPressed: () => context.push('/health-info'),
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: AppTheme.textPrimary,
+                side: const BorderSide(color: AppTheme.borderLight),
               ),
-              icon: const Icon(Icons.mic_rounded, size: 20),
+              icon: const Icon(
+                Icons.menu_book_rounded,
+                size: 19,
+                color: AppTheme.primaryTeal,
+              ),
               label: Text(
                 S.pick(
                   lang,
-                  en: 'Speak Symptoms',
-                  bn: 'উপসর্গ বলুন (ভয়েস)',
+                  en: 'Explore Skin Guide',
+                  bn: 'চর্মরোগ গাইড দেখুন',
                 ),
               ),
+            ),
+            const SizedBox(height: 12),
+
+            // Trust Badges Row matching website hero
+            Wrap(
+              spacing: 14,
+              runSpacing: 6,
+              alignment: WrapAlignment.center,
+              children: [
+                _TrustBadge(
+                  icon: Icons.check_circle_outline_rounded,
+                  label: S.pick(lang, en: 'Works offline', bn: 'অফলাইন'),
+                ),
+                _TrustBadge(
+                  icon: Icons.translate_rounded,
+                  label: S.pick(lang, en: 'Bangla & English', bn: 'বাংলা ও ইংরেজি'),
+                ),
+                _TrustBadge(
+                  icon: Icons.assignment_ind_outlined,
+                  label: S.pick(lang, en: 'Doctor referral', bn: 'ডাক্তার রেফারেল'),
+                ),
+                _TrustBadge(
+                  icon: Icons.verified_user_outlined,
+                  label: S.pick(lang, en: 'Secure & Private', bn: 'নিরাপদ'),
+                ),
+              ],
             ),
             const SizedBox(height: 16),
 
@@ -418,6 +452,32 @@ class HomeScreen extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _TrustBadge extends StatelessWidget {
+  const _TrustBadge({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14, color: AppTheme.primaryTeal),
+        const SizedBox(width: 4),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w500,
+            color: AppTheme.textSecondary,
+          ),
+        ),
+      ],
     );
   }
 }

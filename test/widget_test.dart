@@ -22,7 +22,7 @@ void main() {
 
     expect(find.byType(Image), findsNWidgets(2));
     expect(find.text('Start Skin Screening'), findsOneWidget);
-    expect(find.text('Speak Symptoms'), findsOneWidget);
+    expect(find.text('Explore Skin Guide'), findsOneWidget);
     expect(find.text('Voice Input'), findsOneWidget);
     expect(find.text('Doctor Referral'), findsOneWidget);
     expect(find.text('Health Insights'), findsOneWidget);
