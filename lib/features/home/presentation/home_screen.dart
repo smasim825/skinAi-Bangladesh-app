@@ -355,7 +355,7 @@ class HomeScreen extends ConsumerWidget {
               ],
             ),
             SizedBox(
-              height: 112,
+              height: 148,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: ConditionCatalog.all.length,
@@ -366,8 +366,8 @@ class HomeScreen extends ConsumerWidget {
                     onTap: () => context.push('/health-info'),
                     borderRadius: BorderRadius.circular(14),
                     child: Container(
-                      width: 128,
-                      padding: const EdgeInsets.all(10),
+                      width: 138,
+                      clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(14),
@@ -375,44 +375,51 @@ class HomeScreen extends ConsumerWidget {
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Container(
-                            width: 34,
-                            height: 34,
-                            decoration: BoxDecoration(
-                              color: AppTheme.softTealBg,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: const Icon(
-                              Icons.biotech_outlined,
-                              size: 18,
-                              color: AppTheme.primaryTeal,
-                            ),
+                          SizedBox(
+                            height: 82,
+                            width: double.infinity,
+                            child: c.imageAsset != null
+                                ? Image.asset(
+                                    c.imageAsset!,
+                                    fit: BoxFit.cover,
+                                  )
+                                : Container(
+                                    color: AppTheme.softTealBg,
+                                    child: const Icon(
+                                      Icons.biotech_outlined,
+                                      size: 28,
+                                      color: AppTheme.primaryTeal,
+                                    ),
+                                  ),
                           ),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                lang == AppLanguage.bn ? c.nameBn : c.nameEn,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppTheme.textPrimary,
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  lang == AppLanguage.bn ? c.nameBn : c.nameEn,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppTheme.textPrimary,
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                lang == AppLanguage.bn ? c.nameEn : c.nameBn,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 10.5,
-                                  color: AppTheme.textSecondary,
+                                const SizedBox(height: 2),
+                                Text(
+                                  lang == AppLanguage.bn ? c.nameEn : c.nameBn,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 10.5,
+                                    color: AppTheme.textSecondary,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ],
                       ),

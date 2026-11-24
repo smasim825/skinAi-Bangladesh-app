@@ -20,7 +20,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(Image), findsNWidgets(2));
+    expect(find.byType(Image), findsAtLeastNWidgets(2));
     expect(find.text('Start Skin Screening'), findsOneWidget);
     expect(find.text('Explore Skin Guide'), findsOneWidget);
     expect(find.text('Voice Input'), findsOneWidget);

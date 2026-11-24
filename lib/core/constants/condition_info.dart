@@ -11,6 +11,7 @@ class ConditionInfo {
     required this.summaryBn,
     required this.careTipsEn,
     required this.careTipsBn,
+    this.imageAsset,
   });
 
   final String key;
@@ -20,6 +21,7 @@ class ConditionInfo {
   final String summaryBn;
   final String careTipsEn;
   final String careTipsBn;
+  final String? imageAsset;
 }
 
 class ConditionCatalog {
@@ -30,6 +32,7 @@ class ConditionCatalog {
       key: 'Atopic_Dermatitis',
       nameEn: 'Atopic Dermatitis',
       nameBn: 'অ্যাটোপিক ডার্মাটাইটিস',
+      imageAsset: 'assets/images/conditions/psoriasis.jpg',
       summaryEn:
           'A chronic inflammatory skin condition causing dry, itchy, and inflamed patches, often linked with allergies or asthma.',
       summaryBn:
@@ -43,6 +46,7 @@ class ConditionCatalog {
       key: 'Contact_Dermatitis',
       nameEn: 'Contact Dermatitis',
       nameBn: 'কন্টাক্ট ডার্মাটাইটিস',
+      imageAsset: 'assets/images/conditions/acne.jpg',
       summaryEn:
           'A localized skin reaction triggered by direct contact with an irritant or allergen such as chemicals, detergents, or metals.',
       summaryBn:
@@ -56,6 +60,7 @@ class ConditionCatalog {
       key: 'Eczema',
       nameEn: 'Eczema',
       nameBn: 'একজিমা',
+      imageAsset: 'assets/images/conditions/eczema.jpg',
       summaryEn:
           'A common condition causing itchy, red, dry, or scaly skin patches that can flare up in humid or dry weather.',
       summaryBn:
@@ -69,6 +74,7 @@ class ConditionCatalog {
       key: 'Scabies',
       nameEn: 'Scabies',
       nameBn: 'খোস-পাঁচড়া',
+      imageAsset: 'assets/images/conditions/scabies.jpg',
       summaryEn:
           'A contagious skin infestation caused by microscopic mites, characterized by intense itching (often worse at night) and small bumps.',
       summaryBn:
@@ -95,6 +101,7 @@ class ConditionCatalog {
       key: 'Tinea',
       nameEn: 'Tinea (Ringworm)',
       nameBn: 'দাদ (টিনিয়া)',
+      imageAsset: 'assets/images/conditions/tinea.jpg',
       summaryEn:
           'A superficial fungal infection common in warm, humid climates, often appearing as ring-shaped scaly patches.',
       summaryBn:
