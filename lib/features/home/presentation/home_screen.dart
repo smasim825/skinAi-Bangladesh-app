@@ -284,32 +284,6 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 12),
-
-            // Trust Badges Row matching website hero
-            Wrap(
-              spacing: 14,
-              runSpacing: 6,
-              alignment: WrapAlignment.center,
-              children: [
-                _TrustBadge(
-                  icon: Icons.check_circle_outline_rounded,
-                  label: S.pick(lang, en: 'Works offline', bn: 'অফলাইন'),
-                ),
-                _TrustBadge(
-                  icon: Icons.translate_rounded,
-                  label: S.pick(lang, en: 'Bangla & English', bn: 'বাংলা ও ইংরেজি'),
-                ),
-                _TrustBadge(
-                  icon: Icons.assignment_ind_outlined,
-                  label: S.pick(lang, en: 'Doctor referral', bn: 'ডাক্তার রেফারেল'),
-                ),
-                _TrustBadge(
-                  icon: Icons.verified_user_outlined,
-                  label: S.pick(lang, en: 'Secure & Private', bn: 'নিরাপদ'),
-                ),
-              ],
-            ),
             const SizedBox(height: 16),
 
             // 2x2 Feature Grid
@@ -452,32 +426,6 @@ class HomeScreen extends ConsumerWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _TrustBadge extends StatelessWidget {
-  const _TrustBadge({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 14, color: AppTheme.primaryTeal),
-        const SizedBox(width: 4),
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 11.5,
-            fontWeight: FontWeight.w500,
-            color: AppTheme.textSecondary,
-          ),
-        ),
-      ],
     );
   }
 }
