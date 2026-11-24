@@ -44,9 +44,9 @@ class _AnimatedFloatingBottomNavState extends State<AnimatedFloatingBottomNav>
 
   static const double _barHeight = 62.0;
   static const double _archHeight = 16.0;
-  static const double _archWidth = 84.0;
-  static const double _circleSize = 50.0;
-  static const double _horizontalPadding = 10.0;
+  static const double _archWidth = 74.0;
+  static const double _circleSize = 48.0;
+  static const double _horizontalPadding = 6.0;
   static const double _minBottomSafeInset = 14.0;
   static const Curve _motionCurve = Curves.easeOutCubic;
   static const Duration _motionDuration = Duration(milliseconds: 260);

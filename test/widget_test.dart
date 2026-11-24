@@ -5,6 +5,7 @@ import 'package:skinai_bangladesh/core/localization/app_strings.dart';
 import 'package:skinai_bangladesh/core/theme/app_theme.dart';
 import 'package:skinai_bangladesh/features/chat/presentation/ask_ai_screen.dart';
 import 'package:skinai_bangladesh/features/home/presentation/home_screen.dart';
+import 'package:skinai_bangladesh/features/more/presentation/more_screen.dart';
 import 'package:skinai_bangladesh/features/screening/presentation/capture_screen.dart';
 import 'package:skinai_bangladesh/features/screening/presentation/voice_input_screen.dart';
 
@@ -80,5 +81,20 @@ void main() {
     expect(find.text('Patient Data'), findsOneWidget);
     expect(find.text('Skin Photo'), findsOneWidget);
     expect(find.text('Continue to Patient Data'), findsOneWidget);
+  });
+
+  testWidgets('MoreScreen renders DocTime, Phase 2, and Impact tabs',
+      (tester) async {
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(
+          home: MoreScreen(),
+        ),
+      ),
+    );
+
+    expect(find.text('DocTime'), findsOneWidget);
+    expect(find.text('Phase 2'), findsOneWidget);
+    expect(find.text('Impact'), findsOneWidget);
   });
 }

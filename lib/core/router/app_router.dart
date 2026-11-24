@@ -10,6 +10,7 @@ import 'package:skinai_bangladesh/features/home/presentation/health_info_screen.
 import 'package:skinai_bangladesh/features/home/presentation/home_screen.dart';
 import 'package:skinai_bangladesh/features/home/presentation/how_it_works_screen.dart';
 import 'package:skinai_bangladesh/features/hospitals/presentation/hospitals_screen.dart';
+import 'package:skinai_bangladesh/features/more/presentation/more_screen.dart';
 import 'package:skinai_bangladesh/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:skinai_bangladesh/features/profile/presentation/profile_screen.dart';
 import 'package:skinai_bangladesh/features/screening/domain/screening_models.dart';
@@ -49,6 +50,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/hospitals',
             builder: (context, state) => const HospitalsScreen(),
+          ),
+          GoRoute(
+            path: '/more',
+            builder: (context, state) => const MoreScreen(),
           ),
         ],
       ),
@@ -106,6 +111,7 @@ class _MainShell extends ConsumerWidget {
     if (location.startsWith('/screen/capture')) return 1;
     if (location.startsWith('/ask-ai')) return 2;
     if (location.startsWith('/hospitals')) return 3;
+    if (location.startsWith('/more')) return 4;
     return 0;
   }
 
@@ -131,6 +137,10 @@ class _MainShell extends ConsumerWidget {
       FloatingNavDestination(
         label: S.pick(lang, en: 'Doctors', bn: 'ডাক্তার'),
         icon: Icons.medical_services_rounded,
+      ),
+      FloatingNavDestination(
+        label: S.pick(lang, en: 'More', bn: 'আরও'),
+        icon: Icons.more_horiz_rounded,
       ),
     ];
 
@@ -165,6 +175,9 @@ class _MainShell extends ConsumerWidget {
                     break;
                   case 3:
                     context.go('/hospitals');
+                    break;
+                  case 4:
+                    context.go('/more');
                     break;
                 }
               },
