@@ -793,30 +793,43 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                 Row(
                   children: [
                     Expanded(
-                      flex: 4,
+                      flex: 3,
                       child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                        ),
                         onPressed: () => setState(() => _currentStep = 0),
-                        child: Text(S.pick(lang, en: 'Back', bn: 'পিছনে')),
+                        child: Text(
+                          S.pick(lang, en: 'Back', bn: 'পিছনে'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       flex: 7,
                       child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                        ),
                         onPressed: () => setState(() => _currentStep = 2),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              S.pick(
-                                lang,
-                                en: 'Continue to Photo',
-                                bn: 'ছবি ধাপে যান',
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                S.pick(
+                                  lang,
+                                  en: 'Continue to Photo',
+                                  bn: 'ছবি ধাপে যান',
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 6),
-                            const Icon(Icons.arrow_forward_rounded, size: 18),
-                          ],
+                              const SizedBox(width: 6),
+                              const Icon(Icons.arrow_forward_rounded, size: 18),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -1047,16 +1060,22 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
             Expanded(
               flex: 7,
               child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                ),
                 onPressed:
                     (hasImage && !state.isSubmitting && !_processingImage)
                         ? _submit
                         : null,
-                icon: const Icon(Icons.cloud_upload_rounded),
-                label: Text(
-                  S.pick(
-                    lang,
-                    en: 'Analyze with Cloud AI',
-                    bn: 'ক্লাউড এআই দিয়ে পরীক্ষা করুন',
+                icon: const Icon(Icons.cloud_upload_rounded, size: 18),
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    S.pick(
+                      lang,
+                      en: 'Analyze with Cloud AI',
+                      bn: 'ক্লাউড এআই দিয়ে পরীক্ষা করুন',
+                    ),
                   ),
                 ),
               ),
