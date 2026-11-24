@@ -10,6 +10,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:skinai_bangladesh/core/constants/app_constants.dart';
 import 'package:skinai_bangladesh/core/localization/app_strings.dart';
 import 'package:skinai_bangladesh/core/theme/app_theme.dart';
+import 'package:skinai_bangladesh/core/widgets/district_picker_field.dart';
 import 'package:skinai_bangladesh/features/screening/application/screening_controller.dart';
 import 'package:skinai_bangladesh/features/screening/domain/image_validator.dart';
 import 'package:skinai_bangladesh/features/screening/presentation/speech_helper.dart';
@@ -41,6 +42,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
   int _currentStep = 0; // 0 = Voice Input, 1 = Patient Data, 2 = Skin Photo
   bool _isListening = false;
   String? _voiceError;
+  String _gender = 'Male';
 
   String? _activeFilePath;
   bool _processingImage = false;
@@ -870,33 +872,61 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
                 const Text(
-                  'DISTRICT / জেলা',
+                  'GENDER / লিঙ্গ',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 10.5,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: 0.4,
+                    letterSpacing: 0.3,
                     color: AppTheme.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 6),
-                DropdownButtonFormField<String>(
-                  initialValue: state.district,
-                  decoration: const InputDecoration(
-                    filled: true,
-                    fillColor: AppTheme.surfaceAlt,
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: AppTheme.surfaceAlt,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppTheme.borderLight),
                   ),
-                  items: AppConstants.bangladeshDistricts
-                      .map((d) => DropdownMenuItem(value: d, child: Text(d)))
-                      .toList(),
-                  onChanged: (val) {
-                    if (val != null) {
-                      ref
-                          .read(screeningControllerProvider.notifier)
-                          .setDistrict(val);
-                    }
-                  },
+                  child: Row(
+                    children: [
+                      _GenderOption(
+                        label: S.pick(lang, en: 'Male', bn: 'পুরুষ'),
+                        selected: _gender == 'Male',
+                        onTap: () => setState(() => _gender = 'Male'),
+                      ),
+                      _GenderOption(
+                        label: S.pick(lang, en: 'Female', bn: 'নারী'),
+                        selected: _gender == 'Female',
+                        onTap: () => setState(() => _gender = 'Female'),
+                      ),
+                      _GenderOption(
+                        label: S.pick(lang, en: 'Other', bn: 'অন্যান্য'),
+                        selected: _gender == 'Other',
+                        onTap: () => setState(() => _gender = 'Other'),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'DISTRICT / জেলা',
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.3,
+                    color: AppTheme.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                DistrictPickerField(
+                  selectedDistrict: state.district,
+                  lang: lang,
+                  onChanged: (val) => ref
+                      .read(screeningControllerProvider.notifier)
+                      .setDistrict(val),
                 ),
                 const SizedBox(height: 18),
                 Row(
@@ -1274,6 +1304,44 @@ class _StepTab extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GenderOption extends StatelessWidget {
+  const _GenderOption({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.symmetric(vertical: 9),
+          decoration: BoxDecoration(
+            color: selected ? AppTheme.primaryTeal : Colors.transparent,
+            borderRadius: BorderRadius.circular(9),
+          ),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: selected ? Colors.white : AppTheme.textSecondary,
+            ),
           ),
         ),
       ),

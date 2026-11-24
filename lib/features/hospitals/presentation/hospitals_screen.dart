@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:skinai_bangladesh/core/constants/app_constants.dart';
 import 'package:skinai_bangladesh/core/localization/app_strings.dart';
 import 'package:skinai_bangladesh/core/theme/app_theme.dart';
+import 'package:skinai_bangladesh/core/widgets/district_picker_field.dart';
 import 'package:skinai_bangladesh/features/hospitals/data/hospital_repository.dart';
 import 'package:skinai_bangladesh/features/hospitals/domain/hospital_model.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -71,24 +71,12 @@ class _HospitalsScreenState extends ConsumerState<HospitalsScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: DropdownButtonFormField<String>(
-              initialValue: _selectedDistrict,
-              decoration: InputDecoration(
-                labelText: S.pick(
-                  lang,
-                  en: 'Select District',
-                  bn: 'জেলা নির্বাচন করুন',
-                ),
-                prefixIcon: const Icon(Icons.location_on_outlined),
-              ),
-              items: AppConstants.bangladeshDistricts
-                  .map((d) => DropdownMenuItem(value: d, child: Text(d)))
-                  .toList(),
+            child: DistrictPickerField(
+              selectedDistrict: _selectedDistrict,
+              lang: lang,
               onChanged: (val) {
-                if (val != null) {
-                  setState(() => _selectedDistrict = val);
-                  _fetchHospitals();
-                }
+                setState(() => _selectedDistrict = val);
+                _fetchHospitals();
               },
             ),
           ),
