@@ -52,18 +52,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 controller: _pageController,
                 onPageChanged: (i) => setState(() => _pageIndex = i),
                 children: [
-                  _OnboardingSlide(
-                    icon: Icons.medical_services_outlined,
-                    title: S.pick(
-                      lang,
-                      en: 'Accessible Skin Screening',
-                      bn: 'সহজলভ্য চর্মরোগ স্ক্রিনিং',
-                    ),
-                    body: S.pick(
-                      lang,
-                      en: 'SkinAI Bangladesh helps you check common skin conditions by securely sending a photo to our cloud AI model (BD-SkinNet) for preliminary guidance.',
-                      bn: 'SkinAI Bangladesh আপনার ত্বকের ছবি নিরাপদে ক্লাউড এআই মডেলে (BD-SkinNet) পাঠিয়ে প্রাথমিক তথ্য ও নির্দেশনা প্রদান করে।',
-                    ),
+                  _WelcomeLanguageSlide(
+                    lang: lang,
+                    onSelectLanguage: (selected) => ref
+                        .read(languageProvider.notifier)
+                        .setLanguage(selected),
                   ),
                   _OnboardingSlide(
                     icon: Icons.cloud_upload_outlined,
@@ -132,6 +125,158 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       ),
                     ),
                 ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WelcomeLanguageSlide extends StatelessWidget {
+  const _WelcomeLanguageSlide({
+    required this.lang,
+    required this.onSelectLanguage,
+  });
+
+  final AppLanguage lang;
+  final ValueChanged<AppLanguage> onSelectLanguage;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 88,
+            height: 88,
+            decoration: BoxDecoration(
+              color: AppTheme.softTealBg,
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: const Icon(
+              Icons.medical_services_outlined,
+              size: 44,
+              color: AppTheme.primaryTeal,
+            ),
+          ),
+          const SizedBox(height: 24),
+          Text(
+            S.pick(
+              lang,
+              en: 'Easy Skin Check',
+              bn: 'সহজ ত্বক পরীক্ষা',
+            ),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 23,
+              fontWeight: FontWeight.w800,
+              color: AppTheme.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            S.pick(
+              lang,
+              en: 'Take a photo of your skin issue to get quick, initial advice. Your photo stays completely safe.',
+              bn: 'আপনার ত্বকের সমস্যার ছবি তুলে সহজেই প্রাথমিক পরামর্শ নিন। আপনার ছবি সম্পূর্ণ নিরাপদ থাকবে।',
+            ),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 15,
+              height: 1.55,
+              color: AppTheme.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 28),
+          Text(
+            S.pick(
+              lang,
+              en: 'Choose your preferred language',
+              bn: 'আপনার পছন্দের ভাষা নির্বাচন করুন',
+            ),
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: AppTheme.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _LangChoiceCard(
+                  title: 'বাংলা',
+                  subtitle: 'Bengali',
+                  selected: lang == AppLanguage.bn,
+                  onTap: () => onSelectLanguage(AppLanguage.bn),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _LangChoiceCard(
+                  title: 'English',
+                  subtitle: 'ইংরেজি',
+                  selected: lang == AppLanguage.en,
+                  onTap: () => onSelectLanguage(AppLanguage.en),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LangChoiceCard extends StatelessWidget {
+  const _LangChoiceCard({
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+        decoration: BoxDecoration(
+          color: selected ? AppTheme.softTealBg : Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: selected ? AppTheme.primaryTeal : AppTheme.borderLight,
+            width: selected ? 1.8 : 1.0,
+          ),
+        ),
+        child: Column(
+          children: [
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: selected ? AppTheme.primaryTeal : AppTheme.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppTheme.textSecondary,
               ),
             ),
           ],
