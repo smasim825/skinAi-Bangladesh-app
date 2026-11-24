@@ -432,8 +432,8 @@ class _ConsentSlide extends StatelessWidget {
               title: Text(
                 S.pick(
                   lang,
-                  en: 'I understand that this is a preliminary screening tool (not a medical diagnosis) and consent to secure cloud image processing.',
-                  bn: 'আমি বুঝতে পেরেছি এটি একটি প্রাথমিক স্ক্রিনিং টুল (চূড়ান্ত রোগ নির্ণয় নয়) এবং নিরাপদ ক্লাউড এআই বিশ্লেষণে সম্মতি দিচ্ছি।',
+                  en: "I understand this provides initial advice (not a doctor's diagnosis) and agree to have my photo safely checked.",
+                  bn: 'আমি বুঝি যে এটি শুধুমাত্র প্রাথমিক পরামর্শ (ডাক্তারের চূড়ান্ত চিকিৎসা নয়) এবং ফলাফলের জন্য আমার ছবি নিরাপদভাবে যাচাই করতে সম্মতি দিচ্ছি।',
                 ),
                 style: const TextStyle(
                   fontSize: 13.5,
