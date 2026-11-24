@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skinai_bangladesh/core/localization/app_strings.dart';
 import 'package:skinai_bangladesh/core/theme/app_theme.dart';
 import 'package:skinai_bangladesh/features/screening/application/screening_controller.dart';
+import 'package:skinai_bangladesh/features/screening/presentation/speech_helper.dart';
 
 /// Step 1 of 3: Voice / Symptom Input screen matching the SkinAI mobile mockup.
 class VoiceInputScreen extends ConsumerStatefulWidget {
@@ -16,7 +18,10 @@ class VoiceInputScreen extends ConsumerStatefulWidget {
 class _VoiceInputScreenState extends ConsumerState<VoiceInputScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _pulseController;
+  final WebSpeechRecognizer _speechRecognizer = WebSpeechRecognizer();
   bool _isListening = false;
+  String _transcript = '';
+  String? _voiceError;
 
   @override
   void initState() {
@@ -27,29 +32,112 @@ class _VoiceInputScreenState extends ConsumerState<VoiceInputScreen>
     )..repeat(reverse: true);
   }
 
-  @override
-  void dispose() {
-    _pulseController.dispose();
-    super.dispose();
+  void _toggleMic() {
+    if (!kIsWeb) {
+      setState(() {
+        _isListening = !_isListening;
+        _voiceError = S.pick(
+          ref.read(languageProvider),
+          en: 'Voice recognition is available in Chrome web. Use the symptom buttons on mobile.',
+          bn: 'ক্রোম ওয়েবে ভয়েস শনাক্তকরণ উপলব্ধ। মোবাইল থেকে নিচের লক্ষণ বাটনগুলো ব্যবহার করুন।',
+        );
+      });
+      return;
+    }
+
+    if (_isListening) {
+      _stopListening();
+    } else {
+      _startListening();
+    }
   }
 
-  void _toggleMic() {
-    setState(() => _isListening = !_isListening);
-    if (_isListening) {
-      final lang = ref.read(languageProvider);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          duration: const Duration(seconds: 3),
-          content: Text(
-            S.pick(
-              lang,
-              en: 'Voice transcription API is pending backend deployment. Tap any symptom below to include it.',
-              bn: 'ভয়েস ট্রান্সক্রিপশন এপিআই এখনো সার্ভারে যুক্ত হয়নি। নিচের লক্ষণগুলোতে ট্যাপ করে নির্বাচন করুন।',
-            ),
-          ),
-        ),
-      );
+  void _startListening() {
+    if (!_speechRecognizer.isSupported) {
+      setState(() {
+        _voiceError = S.pick(
+          ref.read(languageProvider),
+          en: 'Speech recognition is not supported by this browser. Try Chrome.',
+          bn: 'এই ব্রাউজারে কথাবার্তা শনাক্তকরণ সমর্থিত নয়। Chrome ব্যবহার করুন।',
+        );
+      });
+      return;
     }
+
+    try {
+      final lang = ref.read(languageProvider);
+      _speechRecognizer.start(
+        languageCode: lang == AppLanguage.bn ? 'bn-BD' : 'en-US',
+        onResult: (text) {
+          if (!mounted) return;
+          setState(() {
+            _transcript = text;
+            _voiceError = null;
+          });
+          _applyTranscriptSymptoms(text);
+        },
+        onError: (error) {
+          if (!mounted) return;
+          setState(() {
+            _isListening = false;
+            _voiceError = error;
+          });
+        },
+        onEnd: () {
+          if (mounted) setState(() => _isListening = false);
+        },
+      );
+      setState(() {
+        _isListening = true;
+        _voiceError = null;
+      });
+    } catch (_) {
+      setState(() {
+        _isListening = false;
+        _voiceError = S.pick(
+          ref.read(languageProvider),
+          en: 'Microphone permission was denied or unavailable.',
+          bn: 'মাইক্রোফোনের অনুমতি দেওয়া হয়নি বা উপলব্ধ নয়।',
+        );
+      });
+    }
+  }
+
+  void _stopListening() {
+    _speechRecognizer.stop();
+    if (mounted) setState(() => _isListening = false);
+  }
+
+  void _applyTranscriptSymptoms(String transcript) {
+    final lower = transcript.toLowerCase();
+    final notifier = ref.read(screeningControllerProvider.notifier);
+    final state = ref.read(screeningControllerProvider);
+
+    final matches = <String, bool>{
+      'fever': lower.contains('fever') || lower.contains('জ্বর'),
+      'spreading': lower.contains('spread') ||
+          lower.contains('ছড়') ||
+          lower.contains('বাড়'),
+      'pain': lower.contains('pain') ||
+          lower.contains('ব্যথা') ||
+          lower.contains('যন্ত্রণা'),
+      'bleeding': lower.contains('bleed') ||
+          lower.contains('রক্তপাত') ||
+          lower.contains('রক্ত'),
+    };
+
+    for (final entry in matches.entries) {
+      if (entry.value && !state.redFlags.contains(entry.key)) {
+        notifier.toggleRedFlag(entry.key);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _speechRecognizer.stop();
+    _pulseController.dispose();
+    super.dispose();
   }
 
   @override
@@ -216,6 +304,30 @@ class _VoiceInputScreenState extends ConsumerState<VoiceInputScreen>
                   ],
                 ),
                 const SizedBox(height: 22),
+
+                if (_transcript.isNotEmpty)
+                  Container(
+                    constraints: const BoxConstraints(maxWidth: 360),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      _transcript,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.white, fontSize: 13),
+                    ),
+                  ),
+                if (_voiceError != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      _voiceError!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.white70, fontSize: 12),
+                    ),
+                  ),
 
                 Text(
                   S.pick(
