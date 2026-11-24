@@ -42,10 +42,10 @@ class _AnimatedFloatingBottomNavState extends State<AnimatedFloatingBottomNav>
   static const Color _activeLabelColor = Colors.white;
   static const Color _inactiveLabelColor = Color(0xFFB2DFDB);
 
-  static const double _barHeight = 62.0;
-  static const double _archHeight = 16.0;
+  static const double _barHeight = 64.0;
+  static const double _archHeight = 18.0;
   static const double _archWidth = 74.0;
-  static const double _circleSize = 48.0;
+  static const double _circleSize = 44.0;
   static const double _horizontalPadding = 6.0;
   static const double _minBottomSafeInset = 14.0;
   static const Curve _motionCurve = Curves.easeOutCubic;
@@ -360,7 +360,7 @@ class _AnimatedFloatingBottomNavState extends State<AnimatedFloatingBottomNav>
                     ),
                     // Floating white circle nestled in the convex arch
                     Positioned(
-                      top: 6.0,
+                      top: 2.0,
                       left: circleLeft,
                       width: _circleSize,
                       height: _circleSize,
