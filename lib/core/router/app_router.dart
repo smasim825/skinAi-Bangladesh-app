@@ -10,6 +10,7 @@ import 'package:skinai_bangladesh/features/home/presentation/health_info_screen.
 import 'package:skinai_bangladesh/features/home/presentation/home_screen.dart';
 import 'package:skinai_bangladesh/features/home/presentation/how_it_works_screen.dart';
 import 'package:skinai_bangladesh/features/hospitals/presentation/hospitals_screen.dart';
+import 'package:skinai_bangladesh/features/insights/presentation/insights_screen.dart';
 import 'package:skinai_bangladesh/features/more/presentation/more_screen.dart';
 import 'package:skinai_bangladesh/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:skinai_bangladesh/features/profile/presentation/profile_screen.dart';
@@ -48,14 +49,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const AskAiScreen(),
           ),
           GoRoute(
-            path: '/hospitals',
-            builder: (context, state) => const HospitalsScreen(),
+            path: '/insights',
+            builder: (context, state) => const InsightsScreen(),
           ),
           GoRoute(
             path: '/more',
             builder: (context, state) => const MoreScreen(),
           ),
         ],
+      ),
+      GoRoute(
+        path: '/hospitals',
+        builder: (context, state) => const HospitalsScreen(),
       ),
       GoRoute(
         path: '/screen/voice',
@@ -110,7 +115,7 @@ class _MainShell extends ConsumerWidget {
   int _selectedIndex(String location) {
     if (location.startsWith('/screen/capture')) return 1;
     if (location.startsWith('/ask-ai')) return 2;
-    if (location.startsWith('/hospitals')) return 3;
+    if (location.startsWith('/insights')) return 3;
     if (location.startsWith('/more')) return 4;
     return 0;
   }
@@ -135,8 +140,8 @@ class _MainShell extends ConsumerWidget {
         icon: Icons.chat_bubble_rounded,
       ),
       FloatingNavDestination(
-        label: S.pick(lang, en: 'Doctors', bn: 'ডাক্তার'),
-        icon: Icons.medical_services_rounded,
+        label: S.pick(lang, en: 'Insights', bn: 'মানচিত্র'),
+        icon: Icons.map_outlined,
       ),
       FloatingNavDestination(
         label: S.pick(lang, en: 'More', bn: 'আরও'),
@@ -174,7 +179,7 @@ class _MainShell extends ConsumerWidget {
                     context.go('/ask-ai');
                     break;
                   case 3:
-                    context.go('/hospitals');
+                    context.go('/insights');
                     break;
                   case 4:
                     context.go('/more');
