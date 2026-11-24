@@ -104,7 +104,7 @@ void main() {
     await tester.pumpWidget(
       const ProviderScope(
         child: MaterialApp(
-          home: InsightsScreen(),
+          home: InsightsScreen(showTileLayer: false),
         ),
       ),
     );

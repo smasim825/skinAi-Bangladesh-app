@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:skinai_bangladesh/core/constants/condition_info.dart';
 import 'package:skinai_bangladesh/core/localization/app_strings.dart';
 import 'package:skinai_bangladesh/core/theme/app_theme.dart';
@@ -9,31 +11,37 @@ enum _BurdenLevel { high, medium, low }
 class _DivisionBurden {
   const _DivisionBurden({
     required this.name,
-    required this.normX,
-    required this.normY,
+    required this.coords,
     required this.level,
   });
 
   final String name;
-  // Normalized coordinates (0..1) on the Bangladesh map canvas
-  final double normX;
-  final double normY;
+  final LatLng coords;
   final _BurdenLevel level;
 }
 
-/// Interactive Bangladesh Skin Disease Prevalence Map + 7-Disease Prevention
-/// & Early Warning Signs screen matching the website's "Insights" tab.
+/// Interactive Bangladesh-only OpenStreetMap + 7-Disease Prevalence & Prevention
+/// screen matching the website's "Insights" tab.
 class InsightsScreen extends ConsumerStatefulWidget {
-  const InsightsScreen({super.key});
+  const InsightsScreen({super.key, this.showTileLayer = true});
+
+  final bool showTileLayer;
 
   @override
   ConsumerState<InsightsScreen> createState() => _InsightsScreenState();
 }
 
 class _InsightsScreenState extends ConsumerState<InsightsScreen> {
-  final TransformationController _mapController = TransformationController();
+  final MapController _mapController = MapController();
   String _selectedConditionKey = 'Tinea';
   String? _focusedDivision;
+
+  static const LatLng _bdCenter = LatLng(23.75, 90.35);
+  static const double _bdDefaultZoom = 6.5;
+  static final LatLngBounds _bdBounds = LatLngBounds(
+    const LatLng(20.55, 88.00),
+    const LatLng(26.70, 92.75),
+  );
 
   static const Map<String, Map<String, _BurdenLevel>> _prevalenceByDisease = {
     'Tinea': {
@@ -108,15 +116,15 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     },
   };
 
-  static const Map<String, (double, double)> _divisionPositions = {
-    'Rangpur': (0.28, 0.16),
-    'Mymensingh': (0.50, 0.30),
-    'Sylhet': (0.78, 0.31),
-    'Rajshahi': (0.23, 0.38),
-    'Dhaka': (0.50, 0.49),
-    'Khulna': (0.31, 0.67),
-    'Barishal': (0.50, 0.72),
-    'Chattogram': (0.76, 0.68),
+  static const Map<String, LatLng> _divisionCoords = {
+    'Rangpur': LatLng(25.7439, 89.2752),
+    'Mymensingh': LatLng(24.7471, 90.4203),
+    'Sylhet': LatLng(24.8949, 91.8687),
+    'Rajshahi': LatLng(24.3745, 88.6042),
+    'Dhaka': LatLng(23.8103, 90.4125),
+    'Khulna': LatLng(22.8456, 89.5403),
+    'Barishal': LatLng(22.7010, 90.3535),
+    'Chattogram': LatLng(22.3569, 91.7832),
   };
 
   @override
@@ -127,12 +135,11 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
 
   List<_DivisionBurden> _currentDivisions() {
     final map = _prevalenceByDisease[_selectedConditionKey] ?? const {};
-    return _divisionPositions.entries
+    return _divisionCoords.entries
         .map(
           (e) => _DivisionBurden(
             name: e.key,
-            normX: e.value.$1,
-            normY: e.value.$2,
+            coords: e.value,
             level: map[e.key] ?? _BurdenLevel.low,
           ),
         )
@@ -141,17 +148,12 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
 
   void _focusDivision(_DivisionBurden div) {
     setState(() => _focusedDivision = div.name);
-    const scale = 1.65;
-    final dx = -(div.normX * 320 * (scale - 1));
-    final dy = -(div.normY * 250 * (scale - 1));
-    _mapController.value = Matrix4.identity()
-      ..translateByDouble(dx, dy, 0, 1)
-      ..scaleByDouble(scale, scale, 1, 1);
+    _mapController.move(div.coords, 8.6);
   }
 
   void _resetMap() {
     setState(() => _focusedDivision = null);
-    _mapController.value = Matrix4.identity();
+    _mapController.move(_bdCenter, _bdDefaultZoom);
   }
 
   Color _colorForLevel(_BurdenLevel level) {
@@ -211,7 +213,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
           ),
           const SizedBox(height: 3),
           const Text(
-            'Monthly caseload estimates · DGHS Health Line & published literature',
+            'Monthly caseload estimates · DGHS Health Line & OpenStreetMap BD',
             style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
           ),
           const SizedBox(height: 12),
@@ -252,7 +254,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
           ),
           const SizedBox(height: 14),
 
-          // Interactive Map Card
+          // Interactive Bangladesh-only Map Card (OpenStreetMap API)
           Card(
             child: Padding(
               padding: const EdgeInsets.all(12),
@@ -264,7 +266,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                     children: [
                       const Expanded(
                         child: Text(
-                          'Geographic Distribution · Tap division to zoom',
+                          'Bangladesh Map · Tap division to zoom',
                           style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
@@ -284,105 +286,101 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                   ),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: Container(
-                      height: 250,
+                    child: SizedBox(
+                      height: 270,
                       width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFEAF4F4),
-                        border: Border.all(color: AppTheme.borderLight),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: InteractiveViewer(
-                        transformationController: _mapController,
-                        minScale: 1.0,
-                        maxScale: 3.0,
-                        child: LayoutBuilder(
-                          builder: (context, constraints) {
-                            final w = constraints.maxWidth;
-                            final h = constraints.maxHeight;
-                            return Stack(
-                              children: [
-                                CustomPaint(
-                                  size: Size(w, h),
-                                  painter: _BangladeshMapPainter(),
-                                ),
-                                ...divisions.map((div) {
-                                  final isFocused =
-                                      _focusedDivision == div.name;
-                                  final color = _colorForLevel(div.level);
-                                  return Positioned(
-                                    left: (div.normX * w) - 36,
-                                    top: (div.normY * h) - 18,
-                                    child: GestureDetector(
-                                      onTap: () => _focusDivision(div),
-                                      child: Column(
+                      child: FlutterMap(
+                        mapController: _mapController,
+                        options: MapOptions(
+                          initialCenter: _bdCenter,
+                          initialZoom: _bdDefaultZoom,
+                          minZoom: 6.0,
+                          maxZoom: 12.0,
+                          cameraConstraint: CameraConstraint.contain(
+                            bounds: _bdBounds,
+                          ),
+                        ),
+                        children: [
+                          if (widget.showTileLayer)
+                            TileLayer(
+                              urlTemplate:
+                                  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                              userAgentPackageName:
+                                  'com.skinaibangladesh.skinai_bangladesh',
+                            ),
+                          MarkerLayer(
+                            markers: divisions.map((div) {
+                              final color = _colorForLevel(div.level);
+                              final isFocused = _focusedDivision == div.name;
+                              return Marker(
+                                point: div.coords,
+                                width: 140,
+                                height: 32,
+                                child: GestureDetector(
+                                  onTap: () => _focusDivision(div),
+                                  child: Center(
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 7,
+                                        vertical: 3,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: isFocused
+                                            ? AppTheme.textPrimary
+                                            : Colors.white
+                                                .withValues(alpha: 0.94),
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(
+                                          color: color,
+                                          width: isFocused ? 2.0 : 1.3,
+                                        ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black
+                                                .withValues(alpha: 0.14),
+                                            blurRadius: 4,
+                                          ),
+                                        ],
+                                      ),
+                                      child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          AnimatedContainer(
-                                            duration: const Duration(
-                                                milliseconds: 180),
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 6,
-                                              vertical: 2,
-                                            ),
+                                          Container(
+                                            width: 7,
+                                            height: 7,
                                             decoration: BoxDecoration(
-                                              color: isFocused
-                                                  ? AppTheme.textPrimary
-                                                  : Colors.white
-                                                      .withValues(alpha: 0.94),
-                                              borderRadius:
-                                                  BorderRadius.circular(8),
-                                              border: Border.all(
-                                                color: color,
-                                                width: isFocused ? 1.8 : 1.2,
-                                              ),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: Colors.black
-                                                      .withValues(alpha: 0.08),
-                                                  blurRadius: 4,
-                                                ),
-                                              ],
+                                              color: color,
+                                              shape: BoxShape.circle,
                                             ),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                Container(
-                                                  width: 7,
-                                                  height: 7,
-                                                  decoration: BoxDecoration(
-                                                    color: color,
-                                                    shape: BoxShape.circle,
-                                                  ),
-                                                ),
-                                                const SizedBox(width: 4),
-                                                Text(
-                                                  div.name,
-                                                  style: TextStyle(
-                                                    fontSize: 9.5,
-                                                    fontWeight: FontWeight.w700,
-                                                    color: isFocused
-                                                        ? Colors.white
-                                                        : AppTheme.textPrimary,
-                                                  ),
-                                                ),
-                                              ],
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Flexible(
+                                            child: Text(
+                                              div.name,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 9.5,
+                                                fontWeight: FontWeight.w700,
+                                                color: isFocused
+                                                    ? Colors.white
+                                                    : AppTheme.textPrimary,
+                                              ),
                                             ),
                                           ),
                                         ],
                                       ),
                                     ),
-                                  );
-                                }),
-                              ],
-                            );
-                          },
-                        ),
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                   const SizedBox(height: 10),
-                  // Legend
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -573,57 +571,4 @@ class _LegendDot extends StatelessWidget {
       ],
     );
   }
-}
-
-/// Draws a clean stylized Bangladesh map silhouette + grid lines.
-class _BangladeshMapPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    final gridPaint = Paint()
-      ..color = AppTheme.primaryTeal.withValues(alpha: 0.08)
-      ..strokeWidth = 1;
-    for (var i = 1; i < 6; i++) {
-      canvas.drawLine(Offset(0, h * i / 6), Offset(w, h * i / 6), gridPaint);
-      canvas.drawLine(Offset(w * i / 6, 0), Offset(w * i / 6, h), gridPaint);
-    }
-
-    // Stylized Bangladesh outline polygon
-    final path = Path()
-      ..moveTo(w * 0.22, h * 0.08)
-      ..lineTo(w * 0.36, h * 0.12)
-      ..lineTo(w * 0.44, h * 0.22)
-      ..lineTo(w * 0.66, h * 0.24)
-      ..lineTo(w * 0.88, h * 0.27)
-      ..lineTo(w * 0.84, h * 0.40)
-      ..lineTo(w * 0.68, h * 0.44)
-      ..lineTo(w * 0.72, h * 0.56)
-      ..lineTo(w * 0.86, h * 0.72)
-      ..lineTo(w * 0.82, h * 0.90)
-      ..lineTo(w * 0.70, h * 0.78)
-      ..lineTo(w * 0.56, h * 0.82)
-      ..lineTo(w * 0.44, h * 0.84)
-      ..lineTo(w * 0.26, h * 0.80)
-      ..lineTo(w * 0.22, h * 0.62)
-      ..lineTo(w * 0.16, h * 0.44)
-      ..lineTo(w * 0.18, h * 0.28)
-      ..close();
-
-    canvas.drawPath(
-      path,
-      Paint()..color = const Color(0xFFCCFBF1).withValues(alpha: 0.75),
-    );
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = AppTheme.primaryTeal.withValues(alpha: 0.55)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.8,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
