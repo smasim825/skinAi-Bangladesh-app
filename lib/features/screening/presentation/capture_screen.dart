@@ -1,6 +1,6 @@
 import 'dart:io';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,7 +12,12 @@ import 'package:skinai_bangladesh/core/localization/app_strings.dart';
 import 'package:skinai_bangladesh/core/theme/app_theme.dart';
 import 'package:skinai_bangladesh/features/screening/application/screening_controller.dart';
 import 'package:skinai_bangladesh/features/screening/domain/image_validator.dart';
+import 'package:skinai_bangladesh/features/screening/presentation/speech_helper.dart';
 
+/// 3-Step Scan & Screening Wizard matching the SkinAI Bangladesh website:
+///   Step 1: Voice Input (Optional)
+///   Step 2: Patient Data & Warning Signs (Optional)
+///   Step 3: Skin Photo & Cloud AI Screening
 class CaptureScreen extends ConsumerStatefulWidget {
   const CaptureScreen({super.key});
 
@@ -22,8 +27,131 @@ class CaptureScreen extends ConsumerStatefulWidget {
 
 class _CaptureScreenState extends ConsumerState<CaptureScreen> {
   final ImagePicker _picker = ImagePicker();
+  final WebSpeechRecognizer _speechRecognizer = WebSpeechRecognizer();
+  final TextEditingController _historyTextController = TextEditingController();
+  final TextEditingController _ageController = TextEditingController();
+
+  int _currentStep = 0; // 0 = Voice Input, 1 = Patient Data, 2 = Skin Photo
+  bool _isListening = false;
+  String? _voiceError;
+  String _gender = 'Male';
+
   String? _activeFilePath;
   bool _processingImage = false;
+
+  @override
+  void dispose() {
+    _speechRecognizer.stop();
+    _historyTextController.dispose();
+    _ageController.dispose();
+    super.dispose();
+  }
+
+  // --- Step 1: Voice Recognition ---
+
+  void _toggleRecording() {
+    if (!kIsWeb) {
+      _showSnack(
+        S.pick(
+          ref.read(languageProvider),
+          en: 'Live mic recording is available on Chrome web. You can type symptoms below.',
+          bn: 'লাইভ মাইক রেকর্ডিং Chrome ওয়েবে উপলব্ধ। নিচে লক্ষণ লিখতে পারেন।',
+        ),
+      );
+      return;
+    }
+
+    if (_isListening) {
+      _speechRecognizer.stop();
+      setState(() => _isListening = false);
+      return;
+    }
+
+    if (!_speechRecognizer.isSupported) {
+      setState(() {
+        _voiceError = S.pick(
+          ref.read(languageProvider),
+          en: 'Speech recognition is not supported by this browser. Try Chrome.',
+          bn: 'এই ব্রাউজারে স্পিচ রেকগনিশন সমর্থিত নয়। Chrome ব্যবহার করুন।',
+        );
+      });
+      return;
+    }
+
+    final lang = ref.read(languageProvider);
+    try {
+      _speechRecognizer.start(
+        languageCode: lang == AppLanguage.bn ? 'bn-BD' : 'en-US',
+        onResult: (text) {
+          if (!mounted) return;
+          setState(() {
+            _historyTextController.text = text;
+            _voiceError = null;
+          });
+          _applyTranscriptSymptoms(text);
+        },
+        onError: (err) {
+          if (!mounted) return;
+          setState(() {
+            _isListening = false;
+            _voiceError = err;
+          });
+        },
+        onEnd: () {
+          if (mounted) setState(() => _isListening = false);
+        },
+      );
+      setState(() {
+        _isListening = true;
+        _voiceError = null;
+      });
+    } catch (_) {
+      setState(() {
+        _isListening = false;
+        _voiceError = S.pick(
+          lang,
+          en: 'Microphone permission was denied or unavailable.',
+          bn: 'মাইক্রোফোনের অনুমতি দেওয়া হয়নি।',
+        );
+      });
+    }
+  }
+
+  void _applyTranscriptSymptoms(String transcript) {
+    final lower = transcript.toLowerCase();
+    final notifier = ref.read(screeningControllerProvider.notifier);
+    final state = ref.read(screeningControllerProvider);
+
+    final matches = <String, bool>{
+      'fever': lower.contains('fever') || lower.contains('জ্বর'),
+      'spreading': lower.contains('spread') ||
+          lower.contains('ছড়') ||
+          lower.contains('বাড়'),
+      'pain': lower.contains('pain') ||
+          lower.contains('ব্যথা') ||
+          lower.contains('যন্ত্রণা'),
+      'bleeding': lower.contains('bleed') ||
+          lower.contains('রক্তপাত') ||
+          lower.contains('রক্ত'),
+    };
+
+    for (final entry in matches.entries) {
+      if (entry.value && !state.redFlags.contains(entry.key)) {
+        notifier.toggleRedFlag(entry.key);
+      }
+    }
+  }
+
+  void _useDemoClipText() {
+    setState(() {
+      _historyTextController.text = 'Rahim, 35, itchy rash for 5 days';
+      _ageController.text = '35';
+      _gender = 'Male';
+      _voiceError = null;
+    });
+  }
+
+  // --- Step 3: Image Pick, Crop & Compress ---
 
   Future<void> _pickImage(ImageSource source) async {
     if (_processingImage) return;
@@ -37,14 +165,15 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
         imageQuality: 90,
       );
       if (picked == null || !mounted) return;
-      await _processAndSetFile(picked.path, picked.name);
+      final rawBytes = await picked.readAsBytes();
+      await _processAndSetBytes(rawBytes, picked.path, picked.name);
     } catch (_) {
       if (!mounted) return;
       _showSnack(
         S.pick(
           ref.read(languageProvider),
           en: 'Could not access camera or gallery. Please check permissions.',
-          bn: 'ক্যামেরা বা গ্যালারি ব্যবহার করা যাচ্ছে না। অনুগ্রহ করে অনুমতি পরীক্ষা করুন।',
+          bn: 'ক্যামেরা বা গ্যালারি ব্যবহার করা যাচ্ছে না। অনুমতি পরীক্ষা করুন।',
         ),
       );
     } finally {
@@ -53,7 +182,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
   }
 
   Future<void> _cropImage() async {
-    if (_activeFilePath == null || _processingImage) return;
+    if (_activeFilePath == null || _processingImage || kIsWeb) return;
     setState(() => _processingImage = true);
     final lang = ref.read(languageProvider);
 
@@ -62,7 +191,8 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
         sourcePath: _activeFilePath!,
         uiSettings: [
           AndroidUiSettings(
-            toolbarTitle: S.pick(lang, en: 'Crop Skin Area', bn: 'ছবি ক্রপ করুন'),
+            toolbarTitle:
+                S.pick(lang, en: 'Crop Skin Area', bn: 'ছবি ক্রপ করুন'),
             toolbarColor: AppTheme.primaryTeal,
             toolbarWidgetColor: Colors.white,
             lockAspectRatio: false,
@@ -73,14 +203,15 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
         ],
       );
       if (cropped == null || !mounted) return;
-      await _processAndSetFile(cropped.path, 'skin_capture.jpg');
+      final bytes = await File(cropped.path).readAsBytes();
+      await _processAndSetBytes(bytes, cropped.path, 'skin_capture.jpg');
     } catch (_) {
       if (!mounted) return;
       _showSnack(
         S.pick(
           lang,
           en: 'Could not crop image. You can still submit the photo.',
-          bn: 'ছবি ক্রপ করা যায়নি। আপনি সরাসরি ছবিটি জমা দিতে পারেন।',
+          bn: 'ছবি ক্রপ করা যায়নি। সরাসরি জমা দিতে পারেন।',
         ),
       );
     } finally {
@@ -88,29 +219,31 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
     }
   }
 
-  Future<void> _processAndSetFile(String path, String originalName) async {
+  Future<void> _processAndSetBytes(
+    Uint8List initialBytes,
+    String path,
+    String originalName,
+  ) async {
     final lang = ref.read(languageProvider);
-    final file = File(path);
-    Uint8List bytes = await file.readAsBytes();
+    Uint8List bytes = initialBytes;
     String targetName = originalName.toLowerCase().endsWith('.png')
         ? 'skin_capture.png'
         : 'skin_capture.jpg';
 
-    // Compress/resize if > 1.5 MB or to strip EXIF metadata safely.
-    try {
-      final compressed = await FlutterImageCompress.compressWithFile(
-        path,
-        minWidth: AppConstants.maxImageDimensionPx,
-        minHeight: AppConstants.maxImageDimensionPx,
-        quality: AppConstants.targetJpegQuality,
-        keepExif: false,
-      );
-      if (compressed != null && compressed.isNotEmpty) {
-        bytes = compressed;
-        targetName = 'skin_capture.jpg';
-      }
-    } catch (_) {
-      // Fallback to raw bytes if platform compressor is unavailable
+    if (!kIsWeb) {
+      try {
+        final compressed = await FlutterImageCompress.compressWithFile(
+          path,
+          minWidth: AppConstants.maxImageDimensionPx,
+          minHeight: AppConstants.maxImageDimensionPx,
+          quality: AppConstants.targetJpegQuality,
+          keepExif: false,
+        );
+        if (compressed != null && compressed.isNotEmpty) {
+          bytes = compressed;
+          targetName = 'skin_capture.jpg';
+        }
+      } catch (_) {}
     }
 
     final validation = ImageValidator.validate(
@@ -139,7 +272,6 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
 
   Future<void> _submit() async {
     final controller = ref.read(screeningControllerProvider.notifier);
-    // Navigate to processing screen immediately and kick off upload.
     context.push('/screen/processing');
     final ok = await controller.submit();
     if (!mounted) return;
@@ -152,362 +284,865 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
   Widget build(BuildContext context) {
     final lang = ref.watch(languageProvider);
     final state = ref.watch(screeningControllerProvider);
-    final hasImage = state.selectedImageBytes != null;
 
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
         title: Text(
-          S.pick(lang, en: 'Skin Image Capture', bn: 'ত্বকের ছবি দিন'),
+          S.pick(lang, en: 'Skin Screening', bn: 'স্কিন স্ক্রিনিং'),
         ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-        children: [
-          // Photo Guidance Card
-          Card(
-            color: AppTheme.softTealBg,
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.tips_and_updates_outlined,
-                          color: AppTheme.primaryTeal, size: 20),
-                      const SizedBox(width: 8),
-                      Text(
-                        S.pick(
-                          lang,
-                          en: 'Tips for a Clear Photo',
-                          bn: 'ভালো ছবির জন্য নির্দেশনা',
-                        ),
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 14.5,
-                          color: AppTheme.textPrimary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  _TipRow(
-                    text: S.pick(
-                      lang,
-                      en: 'Use bright, natural lighting (avoid shadows).',
-                      bn: 'পর্যাপ্ত প্রাকৃতিক আলোতে ছবি তুলুন।',
-                    ),
-                  ),
-                  _TipRow(
-                    text: S.pick(
-                      lang,
-                      en: 'Keep the affected skin area centered and in focus.',
-                      bn: 'আক্রান্ত স্থানটি পরিষ্কার ও ফোকাসে রাখুন।',
-                    ),
-                  ),
-                  _TipRow(
-                    text: S.pick(
-                      lang,
-                      en: 'Avoid filters, beauty modes, or photo editing.',
-                      bn: 'কোনো ফিল্টার বা এডিটিং ব্যবহার করবেন না।',
-                    ),
-                  ),
-                  _TipRow(
-                    text: S.pick(
-                      lang,
-                      en: 'Do not include face, ID, or personal details.',
-                      bn: 'ছবিতে মুখ বা ব্যক্তিগত কোনো তথ্য রাখবেন না।',
-                    ),
-                  ),
-                ],
+        actions: [
+          TextButton(
+            onPressed: () {
+              ref.read(screeningControllerProvider.notifier).resetFlow();
+              context.go('/home');
+            },
+            child: Text(
+              S.pick(lang, en: 'Exit', bn: 'বাহির'),
+              style: const TextStyle(
+                color: AppTheme.textSecondary,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
-          const SizedBox(height: 16),
+        ],
+      ),
+      body: Column(
+        children: [
+          // Top 3-Step Horizontal Stepper matching website
+          Container(
+            color: Colors.white,
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+            child: Row(
+              children: [
+                _StepTab(
+                  number: 1,
+                  label: S.pick(lang, en: 'Voice Input', bn: 'ভয়েস'),
+                  active: _currentStep == 0,
+                  completed: _currentStep > 0,
+                  onTap: () => setState(() => _currentStep = 0),
+                ),
+                const SizedBox(width: 6),
+                _StepTab(
+                  number: 2,
+                  label: S.pick(lang, en: 'Patient Data', bn: 'রোগীর তথ্য'),
+                  active: _currentStep == 1,
+                  completed: _currentStep > 1,
+                  onTap: () => setState(() => _currentStep = 1),
+                ),
+                const SizedBox(width: 6),
+                _StepTab(
+                  number: 3,
+                  label: S.pick(lang, en: 'Skin Photo', bn: 'ছবি ও স্ক্রিনিং'),
+                  active: _currentStep == 2,
+                  completed: false,
+                  onTap: () => setState(() => _currentStep = 2),
+                ),
+              ],
+            ),
+          ),
+          const Divider(height: 1, color: AppTheme.borderLight),
+          Expanded(
+            child: IndexedStack(
+              index: _currentStep,
+              children: [
+                _buildStep1Voice(lang),
+                _buildStep2PatientData(lang, state),
+                _buildStep3PhotoAndAnalyze(lang, state),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-          // Image Preview / Picker Box
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                children: [
-                  if (hasImage) ...[
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Image.memory(
-                        state.selectedImageBytes!,
-                        height: 240,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      '${(state.selectedImageBytes!.length / 1024).toStringAsFixed(0)} KB · JPG',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppTheme.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: _processingImage ? null : _cropImage,
-                            icon: const Icon(Icons.crop_rounded, size: 18),
-                            label: Text(
-                              S.pick(lang, en: 'Crop', bn: 'ক্রপ'),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: _processingImage
-                                ? null
-                                : () {
-                                    _activeFilePath = null;
-                                    ref
-                                        .read(screeningControllerProvider
-                                            .notifier)
-                                        .clearImage();
-                                  },
-                            icon: const Icon(Icons.delete_outline_rounded,
-                                size: 18),
-                            label: Text(
-                              S.pick(lang, en: 'Remove', bn: 'মুছুন'),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ] else ...[
-                    Container(
-                      height: 160,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: AppTheme.scaffoldBg,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: AppTheme.borderLight,
-                          style: BorderStyle.solid,
-                        ),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(
-                            Icons.add_a_photo_outlined,
-                            size: 42,
-                            color: AppTheme.primaryTeal,
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            S.pick(
-                              lang,
-                              en: 'No photo selected yet',
-                              bn: 'এখনো কোনো ছবি নির্বাচন করা হয়নি',
-                            ),
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: AppTheme.textSecondary,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 12),
-                  Row(
+  // --- Step 1 UI (matches website 2nd image) ---
+  Widget _buildStep1Voice(AppLanguage lang) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Mint header strip
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppTheme.softTealBg,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
                     children: [
-                      Expanded(
-                        child: ElevatedButton.icon(
-                          onPressed: _processingImage
-                              ? null
-                              : () => _pickImage(ImageSource.camera),
-                          icon: const Icon(Icons.camera_alt_rounded, size: 18),
-                          label: Text(
-                            S.pick(
-                              lang,
-                              en: hasImage ? 'Retake' : 'Camera',
-                              bn: hasImage ? 'আবার তুলুন' : 'ক্যামেরা',
+                      Container(
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: AppTheme.primaryTeal,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Center(
+                          child: Text(
+                            '1',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
                         ),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _processingImage
-                              ? null
-                              : () => _pickImage(ImageSource.gallery),
-                          icon: const Icon(Icons.photo_library_outlined,
-                              size: 18),
-                          label: Text(
-                            S.pick(lang, en: 'Gallery', bn: 'গ্যালারি'),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              S.pick(
+                                lang,
+                                en: 'Voice Input',
+                                bn: 'ভয়েস ইনপুট',
+                              ),
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                                color: AppTheme.textPrimary,
+                              ),
+                            ),
+                            Text(
+                              S.pick(
+                                lang,
+                                en: 'ভয়েস ইনপুট · Speak in Bengali or English',
+                                bn: 'বাংলা বা ইংরেজিতে লক্ষণ বলুন',
+                              ),
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                color: AppTheme.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppTheme.borderLight),
+                        ),
+                        child: const Text(
+                          'OPTIONAL',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.textSecondary,
                           ),
                         ),
                       ),
                     ],
                   ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // Red-flag Warning Signs (directly supported by POST /api/cases)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    S.pick(
-                      lang,
-                      en: 'Any Warning Signs? (Optional)',
-                      bn: 'কোনো সতর্ক লক্ষণ আছে কি? (ঐচ্ছিক)',
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'AUDIO LANGUAGE',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.6,
+                    color: AppTheme.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 5,
+                      child: OutlinedButton.icon(
+                        onPressed: () =>
+                            ref.read(languageProvider.notifier).toggle(),
+                        icon: const Icon(Icons.translate_rounded, size: 17),
+                        label: Text(
+                          lang == AppLanguage.bn
+                              ? 'Bengali (বাংলা)'
+                              : 'English',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                     ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      flex: 6,
+                      child: InkWell(
+                        onTap: _toggleRecording,
+                        borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: _isListening
+                                ? const Color(0xFFFDECEA)
+                                : AppTheme.softTealBg,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: _isListening
+                                  ? AppTheme.tierUrgent
+                                  : AppTheme.primaryTeal,
+                              width: 1.3,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                _isListening
+                                    ? Icons.stop_rounded
+                                    : Icons.mic_none_rounded,
+                                size: 19,
+                                color: _isListening
+                                    ? AppTheme.tierUrgent
+                                    : AppTheme.primaryTealDark,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                _isListening
+                                    ? S.pick(
+                                        lang,
+                                        en: 'Stop recording',
+                                        bn: 'থামান',
+                                      )
+                                    : S.pick(
+                                        lang,
+                                        en: 'Start recording',
+                                        bn: 'রেকর্ড করুন',
+                                      ),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13.5,
+                                  color: _isListening
+                                      ? AppTheme.tierUrgent
+                                      : AppTheme.primaryTealDark,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                if (_voiceError != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    _voiceError!,
                     style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.textPrimary,
+                      fontSize: 12,
+                      color: AppTheme.tierUrgent,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    S.pick(
-                      lang,
-                      en: 'Selecting symptoms helps the triage engine assess urgency.',
-                      bn: 'লক্ষণ উল্লেখ করলে জরুরি অবস্থা নির্ণয়ে সাহায্য হয়।',
+                ],
+                const SizedBox(height: 12),
+                Text(
+                  S.pick(
+                    lang,
+                    en: 'Speak a full sentence (name, age, symptoms, duration) for at least 3 seconds.',
+                    bn: 'কমপক্ষে ৩ সেকেন্ড ধরে নাম, বয়স ও লক্ষণ বলুন।',
+                  ),
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    color: AppTheme.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppTheme.scaffoldBg,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppTheme.borderLight),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        S.pick(
+                          lang,
+                          en: 'Type your symptoms instead (optional):',
+                          bn: 'অথবা লক্ষণ লিখে দিন (ঐচ্ছিক):',
+                        ),
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: _historyTextController,
+                        maxLines: 3,
+                        onChanged: _applyTranscriptSymptoms,
+                        decoration: InputDecoration(
+                          hintText: S.pick(
+                            lang,
+                            en: 'e.g. Itchy red rash on arm for 5 days...',
+                            bn: 'যেমন: হাতে ৫ দিন ধরে চুলকানি ও লাল দাগ...',
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        onPressed: _useDemoClipText,
+                        icon: const Icon(Icons.play_circle_outline_rounded,
+                            size: 18),
+                        label: const Text(
+                          'Use demo (Rahim, 35, itchy rash for 5 days)',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                ElevatedButton(
+                  onPressed: () => setState(() => _currentStep = 1),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        S.pick(
+                          lang,
+                          en: 'Continue to Patient Data',
+                          bn: 'রোগীর তথ্যে যান',
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      const Icon(Icons.arrow_forward_rounded, size: 18),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // --- Step 2 UI: Patient Data & Warning Signs ---
+  Widget _buildStep2PatientData(AppLanguage lang, ScreeningState state) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppTheme.softTealBg,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: AppTheme.primaryTeal,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Center(
+                          child: Text(
+                            '2',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          S.pick(
+                            lang,
+                            en: 'Patient Data & Warning Signs',
+                            bn: 'রোগীর তথ্য ও সতর্ক লক্ষণ',
+                          ),
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: AppTheme.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _ageController,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          labelText: S.pick(lang, en: 'Age', bn: 'বয়স'),
+                          hintText: 'e.g. 28',
+                        ),
+                      ),
                     ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: DropdownButtonFormField<String>(
+                        initialValue: _gender,
+                        decoration: InputDecoration(
+                          labelText: S.pick(lang, en: 'Gender', bn: 'লিঙ্গ'),
+                        ),
+                        items: const [
+                          DropdownMenuItem(value: 'Male', child: Text('Male')),
+                          DropdownMenuItem(
+                              value: 'Female', child: Text('Female')),
+                          DropdownMenuItem(value: 'Other', child: Text('Other')),
+                        ],
+                        onChanged: (v) {
+                          if (v != null) setState(() => _gender = v);
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: state.district,
+                  decoration: InputDecoration(
+                    labelText: S.pick(
+                      lang,
+                      en: 'District (for local care guidance)',
+                      bn: 'জেলা (নিকটস্থ সেবার জন্য)',
+                    ),
+                  ),
+                  items: AppConstants.bangladeshDistricts
+                      .map((d) => DropdownMenuItem(value: d, child: Text(d)))
+                      .toList(),
+                  onChanged: (val) {
+                    if (val != null) {
+                      ref
+                          .read(screeningControllerProvider.notifier)
+                          .setDistrict(val);
+                    }
+                  },
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  S.pick(
+                    lang,
+                    en: 'Any Warning Signs? (Optional)',
+                    bn: 'কোনো সতর্ক লক্ষণ আছে কি? (ঐচ্ছিক)',
+                  ),
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _RedFlagChip(
+                      label: S.pick(lang, en: 'Fever', bn: 'জ্বর'),
+                      selected: state.redFlags.contains('fever'),
+                      onSelected: () => ref
+                          .read(screeningControllerProvider.notifier)
+                          .toggleRedFlag('fever'),
+                    ),
+                    _RedFlagChip(
+                      label:
+                          S.pick(lang, en: 'Spreading fast', bn: 'দ্রুত ছড়াচ্ছে'),
+                      selected: state.redFlags.contains('spreading'),
+                      onSelected: () => ref
+                          .read(screeningControllerProvider.notifier)
+                          .toggleRedFlag('spreading'),
+                    ),
+                    _RedFlagChip(
+                      label: S.pick(lang, en: 'Severe pain', bn: 'তীব্র ব্যথা'),
+                      selected: state.redFlags.contains('pain'),
+                      onSelected: () => ref
+                          .read(screeningControllerProvider.notifier)
+                          .toggleRedFlag('pain'),
+                    ),
+                    _RedFlagChip(
+                      label: S.pick(lang, en: 'Bleeding', bn: 'রক্তপাত'),
+                      selected: state.redFlags.contains('bleeding'),
+                      onSelected: () => ref
+                          .read(screeningControllerProvider.notifier)
+                          .toggleRedFlag('bleeding'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 4,
+                      child: OutlinedButton(
+                        onPressed: () => setState(() => _currentStep = 0),
+                        child: Text(S.pick(lang, en: 'Back', bn: 'পিছনে')),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      flex: 7,
+                      child: ElevatedButton(
+                        onPressed: () => setState(() => _currentStep = 2),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              S.pick(
+                                lang,
+                                en: 'Continue to Photo',
+                                bn: 'ছবি ধাপে যান',
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            const Icon(Icons.arrow_forward_rounded, size: 18),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // --- Step 3 UI: Skin Photo & Cloud AI Screening ---
+  Widget _buildStep3PhotoAndAnalyze(AppLanguage lang, ScreeningState state) {
+    final hasImage = state.selectedImageBytes != null;
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+      children: [
+        Card(
+          color: AppTheme.softTealBg,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.tips_and_updates_outlined,
+                      color: AppTheme.primaryTeal,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      S.pick(
+                        lang,
+                        en: 'Tips for a Clear Photo',
+                        bn: 'ভালো ছবির জন্য নির্দেশনা',
+                      ),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14.5,
+                        color: AppTheme.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                _TipRow(
+                  text: S.pick(
+                    lang,
+                    en: 'Use bright, natural lighting and keep the skin in focus.',
+                    bn: 'পর্যাপ্ত আলোতে আক্রান্ত স্থানের পরিষ্কার ছবি তুলুন।',
+                  ),
+                ),
+                _TipRow(
+                  text: S.pick(
+                    lang,
+                    en: 'Avoid filters or personal details (face, ID).',
+                    bn: 'ফিল্টার বা ব্যক্তিগত তথ্য (মুখ/আইডি) এড়িয়ে চলুন।',
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              children: [
+                if (hasImage) ...[
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.memory(
+                      state.selectedImageBytes!,
+                      height: 210,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '${(state.selectedImageBytes!.length / 1024).toStringAsFixed(0)} KB · JPG',
                     style: const TextStyle(
-                      fontSize: 12.5,
+                      fontSize: 12,
                       color: AppTheme.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+                  Row(
                     children: [
-                      _RedFlagChip(
-                        flagKey: 'fever',
-                        label: S.pick(lang, en: 'Fever', bn: 'জ্বর'),
-                        selected: state.redFlags.contains('fever'),
-                        onSelected: () => ref
-                            .read(screeningControllerProvider.notifier)
-                            .toggleRedFlag('fever'),
-                      ),
-                      _RedFlagChip(
-                        flagKey: 'spreading',
-                        label: S.pick(
-                          lang,
-                          en: 'Spreading fast',
-                          bn: 'দ্রুত ছড়াচ্ছে',
+                      if (!kIsWeb) ...[
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: _processingImage ? null : _cropImage,
+                            icon: const Icon(Icons.crop_rounded, size: 18),
+                            label: Text(S.pick(lang, en: 'Crop', bn: 'ক্রপ')),
+                          ),
                         ),
-                        selected: state.redFlags.contains('spreading'),
-                        onSelected: () => ref
-                            .read(screeningControllerProvider.notifier)
-                            .toggleRedFlag('spreading'),
-                      ),
-                      _RedFlagChip(
-                        flagKey: 'pain',
-                        label: S.pick(lang, en: 'Severe pain', bn: 'তীব্র ব্যথা'),
-                        selected: state.redFlags.contains('pain'),
-                        onSelected: () => ref
-                            .read(screeningControllerProvider.notifier)
-                            .toggleRedFlag('pain'),
-                      ),
-                      _RedFlagChip(
-                        flagKey: 'bleeding',
-                        label: S.pick(lang, en: 'Bleeding', bn: 'রক্তপাত'),
-                        selected: state.redFlags.contains('bleeding'),
-                        onSelected: () => ref
-                            .read(screeningControllerProvider.notifier)
-                            .toggleRedFlag('bleeding'),
+                        const SizedBox(width: 10),
+                      ],
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: _processingImage
+                              ? null
+                              : () {
+                                  _activeFilePath = null;
+                                  ref
+                                      .read(
+                                          screeningControllerProvider.notifier)
+                                      .clearImage();
+                                },
+                          icon: const Icon(Icons.delete_outline_rounded,
+                              size: 18),
+                          label: Text(S.pick(lang, en: 'Remove', bn: 'মুছুন')),
+                        ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 14),
-                  DropdownButtonFormField<String>(
-                    initialValue: state.district,
-                    decoration: InputDecoration(
-                      labelText: S.pick(
-                        lang,
-                        en: 'District (for local care guidance)',
-                        bn: 'জেলা (নিকটস্থ সেবার জন্য)',
-                      ),
+                ] else ...[
+                  Container(
+                    height: 140,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: AppTheme.scaffoldBg,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppTheme.borderLight),
                     ),
-                    items: AppConstants.bangladeshDistricts
-                        .map(
-                          (d) => DropdownMenuItem(value: d, child: Text(d)),
-                        )
-                        .toList(),
-                    onChanged: (val) {
-                      if (val != null) {
-                        ref
-                            .read(screeningControllerProvider.notifier)
-                            .setDistrict(val);
-                      }
-                    },
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.add_a_photo_outlined,
+                          size: 38,
+                          color: AppTheme.primaryTeal,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          S.pick(
+                            lang,
+                            en: 'No photo selected yet',
+                            bn: 'এখনো কোনো ছবি নির্বাচন করা হয়নি',
+                          ),
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            color: AppTheme.textSecondary,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
-              ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: _processingImage
+                            ? null
+                            : () => _pickImage(ImageSource.camera),
+                        icon: const Icon(Icons.camera_alt_rounded, size: 18),
+                        label: Text(
+                          S.pick(
+                            lang,
+                            en: hasImage ? 'Retake' : 'Camera',
+                            bn: hasImage ? 'আবার তুলুন' : 'ক্যামেরা',
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _processingImage
+                            ? null
+                            : () => _pickImage(ImageSource.gallery),
+                        icon:
+                            const Icon(Icons.photo_library_outlined, size: 18),
+                        label: Text(
+                          S.pick(lang, en: 'Gallery', bn: 'গ্যালারি'),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 14),
-
-          // Optional Doctor Review Consent
-          Card(
-            child: CheckboxListTile(
-              value: state.consentForDoctorReview,
-              onChanged: (val) => ref
-                  .read(screeningControllerProvider.notifier)
-                  .setConsentForDoctorReview(val ?? false),
-              activeColor: AppTheme.primaryTeal,
-              controlAffinity: ListTileControlAffinity.leading,
-              title: Text(
-                S.pick(
-                  lang,
-                  en: 'Share anonymized thumbnail for optional doctor review',
-                  bn: 'চিকিৎসকের পর্যালোচনার জন্য পরিচয়হীন ছবি শেয়ার করুন',
-                ),
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              subtitle: Text(
-                S.pick(
-                  lang,
-                  en: 'If checked, a 256px EXIF-stripped thumbnail is kept for up to 7 days so a clinician can confirm or override the AI triage.',
-                  bn: 'সম্মতি দিলে পরিচয়হীন ছোট ছবি সর্বোচ্চ ৭ দিন সংরক্ষিত থাকবে যাতে চিকিৎসক ফলাফল যাচাই করতে পারেন।',
-                ),
-                style: const TextStyle(fontSize: 12),
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
-
-          ElevatedButton.icon(
-            onPressed: (hasImage && !state.isSubmitting && !_processingImage)
-                ? _submit
-                : null,
-            icon: const Icon(Icons.cloud_upload_rounded),
-            label: Text(
+        ),
+        const SizedBox(height: 12),
+        Card(
+          child: CheckboxListTile(
+            value: state.consentForDoctorReview,
+            onChanged: (val) => ref
+                .read(screeningControllerProvider.notifier)
+                .setConsentForDoctorReview(val ?? false),
+            activeColor: AppTheme.primaryTeal,
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(
               S.pick(
                 lang,
-                en: 'Analyze with Cloud AI',
-                bn: 'ক্লাউড এআই দিয়ে পরীক্ষা করুন',
+                en: 'Share anonymized thumbnail for optional doctor review',
+                bn: 'চিকিৎসকের পর্যালোচনার জন্য পরিচয়হীন ছবি শেয়ার করুন',
+              ),
+              style: const TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
-        ],
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(
+              flex: 3,
+              child: OutlinedButton(
+                onPressed: () => setState(() => _currentStep = 1),
+                child: Text(S.pick(lang, en: 'Back', bn: 'পিছনে')),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              flex: 7,
+              child: ElevatedButton.icon(
+                onPressed:
+                    (hasImage && !state.isSubmitting && !_processingImage)
+                        ? _submit
+                        : null,
+                icon: const Icon(Icons.cloud_upload_rounded),
+                label: Text(
+                  S.pick(
+                    lang,
+                    en: 'Analyze with Cloud AI',
+                    bn: 'ক্লাউড এআই দিয়ে পরীক্ষা করুন',
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _StepTab extends StatelessWidget {
+  const _StepTab({
+    required this.number,
+    required this.label,
+    required this.active,
+    required this.completed,
+    required this.onTap,
+  });
+
+  final int number;
+  final String label;
+  final bool active;
+  final bool completed;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = (active || completed)
+        ? AppTheme.primaryTeal
+        : AppTheme.textSecondary;
+
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: active ? AppTheme.primaryTeal : Colors.transparent,
+                width: 2.2,
+              ),
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 20,
+                height: 20,
+                decoration: BoxDecoration(
+                  color: (active || completed)
+                      ? AppTheme.primaryTeal
+                      : Colors.transparent,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: color, width: 1.4),
+                ),
+                child: Center(
+                  child: Text(
+                    '$number',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: (active || completed) ? Colors.white : color,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 5),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                    color: active ? AppTheme.textPrimary : AppTheme.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -525,16 +1160,18 @@ class _TipRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('• ',
-              style: TextStyle(
-                color: AppTheme.primaryTeal,
-                fontWeight: FontWeight.bold,
-              )),
+          const Text(
+            '• ',
+            style: TextStyle(
+              color: AppTheme.primaryTeal,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           Expanded(
             child: Text(
               text,
               style: const TextStyle(
-                fontSize: 13,
+                fontSize: 12.5,
                 color: AppTheme.textSecondary,
               ),
             ),
@@ -547,13 +1184,11 @@ class _TipRow extends StatelessWidget {
 
 class _RedFlagChip extends StatelessWidget {
   const _RedFlagChip({
-    required this.flagKey,
     required this.label,
     required this.selected,
     required this.onSelected,
   });
 
-  final String flagKey;
   final String label;
   final bool selected;
   final VoidCallback onSelected;

@@ -5,6 +5,7 @@ import 'package:skinai_bangladesh/core/localization/app_strings.dart';
 import 'package:skinai_bangladesh/core/theme/app_theme.dart';
 import 'package:skinai_bangladesh/features/chat/presentation/ask_ai_screen.dart';
 import 'package:skinai_bangladesh/features/home/presentation/home_screen.dart';
+import 'package:skinai_bangladesh/features/screening/presentation/capture_screen.dart';
 import 'package:skinai_bangladesh/features/screening/presentation/voice_input_screen.dart';
 
 void main() {
@@ -64,5 +65,20 @@ void main() {
     expect(find.text('Ask AI (বাংলা/EN)'), findsOneWidget);
     expect(find.text('চিকিৎসা করণীয় কী?'), findsOneWidget);
     expect(find.text('What is Tinea?'), findsOneWidget);
+  });
+
+  testWidgets('CaptureScreen renders 3-step wizard matching website',
+      (tester) async {
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(
+          home: CaptureScreen(),
+        ),
+      ),
+    );
+
+    expect(find.text('Patient Data'), findsOneWidget);
+    expect(find.text('Skin Photo'), findsOneWidget);
+    expect(find.text('Continue to Patient Data'), findsOneWidget);
   });
 }
