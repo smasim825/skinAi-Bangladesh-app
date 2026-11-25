@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
@@ -20,8 +23,21 @@ class _DivisionBurden {
   final _BurdenLevel level;
 }
 
-/// Interactive Bangladesh-only OpenStreetMap + 7-Disease Prevalence & Prevention
-/// screen matching the website's "Insights" tab.
+class _GeoPolygonData {
+  const _GeoPolygonData({
+    required this.name,
+    required this.outer,
+    required this.holes,
+  });
+
+  final String name;
+  final List<LatLng> outer;
+  final List<List<LatLng>> holes;
+}
+
+/// Interactive Bangladesh-only GeoJSON + OpenStreetMap choropleth map
+/// showing division-level High (red) / Medium (yellow) / Low (teal) burden
+/// and 7-disease prevention & early warning signs.
 class InsightsScreen extends ConsumerStatefulWidget {
   const InsightsScreen({super.key, this.showTileLayer = true});
 
@@ -36,11 +52,14 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
   String _selectedConditionKey = 'Tinea';
   String? _focusedDivision;
 
-  static const LatLng _bdCenter = LatLng(23.75, 90.35);
-  static const double _bdDefaultZoom = 6.5;
+  List<_GeoPolygonData> _divisionPolygons = const [];
+  List<_GeoPolygonData> _maskPolygons = const [];
+
+  static const LatLng _bdCenter = LatLng(23.72, 90.35);
+  static const double _bdDefaultZoom = 5.75;
   static final LatLngBounds _bdBounds = LatLngBounds(
-    const LatLng(20.55, 88.00),
-    const LatLng(26.70, 92.75),
+    const LatLng(20.30, 87.60),
+    const LatLng(26.90, 93.10),
   );
 
   static const Map<String, Map<String, _BurdenLevel>> _prevalenceByDisease = {
@@ -119,13 +138,90 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
   static const Map<String, LatLng> _divisionCoords = {
     'Rangpur': LatLng(25.7439, 89.2752),
     'Mymensingh': LatLng(24.7471, 90.4203),
-    'Sylhet': LatLng(24.8949, 91.8687),
-    'Rajshahi': LatLng(24.3745, 88.6042),
-    'Dhaka': LatLng(23.8103, 90.4125),
-    'Khulna': LatLng(22.8456, 89.5403),
-    'Barishal': LatLng(22.7010, 90.3535),
-    'Chattogram': LatLng(22.3569, 91.7832),
+    'Sylhet': LatLng(24.6500, 91.7500),
+    'Rajshahi': LatLng(24.4500, 88.8500),
+    'Dhaka': LatLng(23.8103, 90.3000),
+    'Khulna': LatLng(22.9500, 89.4500),
+    'Barishal': LatLng(22.5500, 90.3500),
+    'Chattogram': LatLng(22.6500, 91.8500),
   };
+
+  @override
+  void initState() {
+    super.initState();
+    _loadGeoJson();
+  }
+
+  Future<void> _loadGeoJson() async {
+    try {
+      final results = await Future.wait([
+        rootBundle.loadString('assets/geo/divisions.json'),
+        rootBundle.loadString('assets/geo/mask.json'),
+      ]);
+      final divs = _parseGeoJson(results[0]);
+      final mask = _parseGeoJson(results[1]);
+      if (!mounted) return;
+      setState(() {
+        _divisionPolygons = divs;
+        _maskPolygons = mask;
+      });
+    } catch (_) {
+      // Safe fallback if assets aren't present in a minimal test harness
+    }
+  }
+
+  List<_GeoPolygonData> _parseGeoJson(String raw) {
+    final decoded = jsonDecode(raw) as Map<String, dynamic>;
+    final features = (decoded['features'] as List<dynamic>?) ?? const [];
+    final out = <_GeoPolygonData>[];
+
+    for (final f in features) {
+      if (f is! Map<String, dynamic>) continue;
+      final props = (f['properties'] as Map<String, dynamic>?) ?? const {};
+      final name = (props['name'] ?? '').toString();
+      final geom = (f['geometry'] as Map<String, dynamic>?) ?? const {};
+      final type = geom['type'] as String?;
+      final coords = geom['coordinates'] as List<dynamic>?;
+      if (coords == null) continue;
+
+      if (type == 'Polygon') {
+        out.add(_polygonFromRings(name, coords));
+      } else if (type == 'MultiPolygon') {
+        for (final polyRings in coords) {
+          if (polyRings is List<dynamic>) {
+            out.add(_polygonFromRings(name, polyRings));
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  _GeoPolygonData _polygonFromRings(String name, List<dynamic> rings) {
+    List<LatLng> toLatLngs(List<dynamic> ring) {
+      return ring
+          .whereType<List<dynamic>>()
+          .where((pt) => pt.length >= 2)
+          .map(
+            (pt) => LatLng(
+              (pt[1] as num).toDouble(),
+              (pt[0] as num).toDouble(),
+            ),
+          )
+          .toList();
+    }
+
+    final outer = rings.isNotEmpty && rings.first is List<dynamic>
+        ? toLatLngs(rings.first as List<dynamic>)
+        : <LatLng>[];
+    final holes = <List<LatLng>>[];
+    for (var i = 1; i < rings.length; i++) {
+      if (rings[i] is List<dynamic>) {
+        holes.add(toLatLngs(rings[i] as List<dynamic>));
+      }
+    }
+    return _GeoPolygonData(name: name, outer: outer, holes: holes);
+  }
 
   @override
   void dispose() {
@@ -148,7 +244,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
 
   void _focusDivision(_DivisionBurden div) {
     setState(() => _focusedDivision = div.name);
-    _mapController.move(div.coords, 8.6);
+    _mapController.move(div.coords, 7.6);
   }
 
   void _resetMap() {
@@ -159,11 +255,11 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
   Color _colorForLevel(_BurdenLevel level) {
     switch (level) {
       case _BurdenLevel.high:
-        return const Color(0xFFB42318);
+        return const Color(0xFFDC2626); // Red
       case _BurdenLevel.medium:
-        return const Color(0xFFD97706);
+        return const Color(0xFFF59E0B); // Yellow / Amber
       case _BurdenLevel.low:
-        return AppTheme.primaryTeal;
+        return AppTheme.primaryTeal; // Teal
     }
   }
 
@@ -184,6 +280,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     final condition = ConditionCatalog.findByBackendName(_selectedConditionKey) ??
         ConditionCatalog.all.first;
     final divisions = _currentDivisions();
+    final levelByName = {for (final d in divisions) d.name: d.level};
 
     return Scaffold(
       appBar: AppBar(
@@ -254,7 +351,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
           ),
           const SizedBox(height: 14),
 
-          // Interactive Bangladesh-only Map Card (OpenStreetMap API)
+          // Bangladesh-Only Masked Choropleth Map Card
           Card(
             child: Padding(
               padding: const EdgeInsets.all(12),
@@ -286,16 +383,18 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                   ),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: SizedBox(
-                      height: 270,
+                    child: Container(
+                      height: 350,
                       width: double.infinity,
+                      color: const Color(0xFFF6F7F5),
                       child: FlutterMap(
                         mapController: _mapController,
                         options: MapOptions(
                           initialCenter: _bdCenter,
                           initialZoom: _bdDefaultZoom,
-                          minZoom: 6.0,
-                          maxZoom: 12.0,
+                          minZoom: 5.5,
+                          maxZoom: 11.0,
+                          backgroundColor: const Color(0xFFF6F7F5),
                           cameraConstraint: CameraConstraint.contain(
                             bounds: _bdBounds,
                           ),
@@ -308,65 +407,65 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                               userAgentPackageName:
                                   'com.skinaibangladesh.skinai_bangladesh',
                             ),
+                          // Mask outside Bangladesh so only Bangladesh is shown
+                          if (_maskPolygons.isNotEmpty)
+                            PolygonLayer(
+                              polygons: _maskPolygons
+                                  .map(
+                                    (m) => Polygon(
+                                      points: m.outer,
+                                      holePointsList: m.holes,
+                                      color: const Color(0xFFF6F7F5)
+                                          .withValues(alpha: 0.92),
+                                      borderStrokeWidth: 0,
+                                    ),
+                                  )
+                                  .toList(),
+                            ),
+                          // Division choropleth polygons (Red = High, Yellow = Medium, Teal = Low)
+                          if (_divisionPolygons.isNotEmpty)
+                            PolygonLayer(
+                              polygons: _divisionPolygons.map((poly) {
+                                final level = levelByName[poly.name] ??
+                                    _BurdenLevel.low;
+                                final color = _colorForLevel(level);
+                                final isFocused =
+                                    _focusedDivision == poly.name;
+                                return Polygon(
+                                  points: poly.outer,
+                                  holePointsList: poly.holes,
+                                  color: color.withValues(
+                                    alpha: isFocused ? 0.52 : 0.34,
+                                  ),
+                                  borderColor: const Color(0xFF1F3A3D),
+                                  borderStrokeWidth: isFocused ? 2.2 : 1.2,
+                                );
+                              }).toList(),
+                            ),
+                          // Clean division labels on the map
                           MarkerLayer(
                             markers: divisions.map((div) {
-                              final color = _colorForLevel(div.level);
                               final isFocused = _focusedDivision == div.name;
                               return Marker(
                                 point: div.coords,
-                                width: 140,
-                                height: 32,
+                                width: 100,
+                                height: 22,
                                 child: GestureDetector(
                                   onTap: () => _focusDivision(div),
                                   child: Center(
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 7,
-                                        vertical: 3,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: isFocused
-                                            ? AppTheme.textPrimary
-                                            : Colors.white
-                                                .withValues(alpha: 0.94),
-                                        borderRadius: BorderRadius.circular(10),
-                                        border: Border.all(
-                                          color: color,
-                                          width: isFocused ? 2.0 : 1.3,
-                                        ),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.black
-                                                .withValues(alpha: 0.14),
+                                    child: Text(
+                                      div.name.toUpperCase(),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: isFocused ? 10.5 : 9,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 0.4,
+                                        color: const Color(0xFF102A43),
+                                        shadows: const [
+                                          Shadow(
+                                            color: Colors.white,
                                             blurRadius: 4,
-                                          ),
-                                        ],
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Container(
-                                            width: 7,
-                                            height: 7,
-                                            decoration: BoxDecoration(
-                                              color: color,
-                                              shape: BoxShape.circle,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 4),
-                                          Flexible(
-                                            child: Text(
-                                              div.name,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                fontSize: 9.5,
-                                                fontWeight: FontWeight.w700,
-                                                color: isFocused
-                                                    ? Colors.white
-                                                    : AppTheme.textPrimary,
-                                              ),
-                                            ),
                                           ),
                                         ],
                                       ),
@@ -385,15 +484,19 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       _LegendDot(
-                          color: _colorForLevel(_BurdenLevel.high),
-                          label: 'High'),
+                        color: _colorForLevel(_BurdenLevel.high),
+                        label: 'High',
+                      ),
                       const SizedBox(width: 14),
                       _LegendDot(
-                          color: _colorForLevel(_BurdenLevel.medium),
-                          label: 'Medium'),
+                        color: _colorForLevel(_BurdenLevel.medium),
+                        label: 'Medium',
+                      ),
                       const SizedBox(width: 14),
                       _LegendDot(
-                          color: _colorForLevel(_BurdenLevel.low), label: 'Low'),
+                        color: _colorForLevel(_BurdenLevel.low),
+                        label: 'Low',
+                      ),
                     ],
                   ),
                 ],

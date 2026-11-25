@@ -110,6 +110,6 @@ void main() {
     );
 
     expect(find.text('Bangladesh Skin Disease Prevalence'), findsOneWidget);
-    expect(find.text('Chattogram'), findsWidgets);
+    expect(find.text('CHATTOGRAM'), findsOneWidget);
   });
 }
