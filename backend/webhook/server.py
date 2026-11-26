@@ -408,3 +408,91 @@ def download_offline_model() -> Response:
         media_type="application/octet-stream",
         filename="bd_skinnet.onnx",
     )
+
+
+def _grounded_chat_answer(question: str, lang: str) -> str:
+    q = question.lower()
+    is_bn = lang == "bn" or any("\u0980" <= ch <= "\u09ff" for ch in question)
+
+    if any(k in q for k in ["ডাক্তার", "কখন", "doctor", "urgent", "emergency", "hospital", "জরুরি"]):
+        return (
+            "জ্বর, দ্রুত ছড়িয়ে পড়া দাগ, তীব্র ব্যথা, ফোলা বা রক্তপাত থাকলে আজই জেলা হাসপাতাল বা নিকটস্থ চিকিৎসকের কাছে যান। সাধারণ চর্মরোগ হলে ৪৮ ঘণ্টার মধ্যে উপজেলা স্বাস্থ্য কমপ্লেক্সে দেখাতে পারেন।"
+            if is_bn
+            else "Seek urgent care TODAY at a District Hospital if you have fever, rapid spreading, severe pain, pus, or bleeding. For routine skin conditions, visit an Upazila Health Complex within 48 hours."
+        )
+
+    if any(k in q for k in ["চিকিৎসা", "ওষুধ", "করণীয়", "treatment", "medicine", "cream", "cure"]):
+        return (
+            "সঠিক চিকিৎসা রোগের ধরনের ওপর নির্ভর করে। ছত্রাকজনিত দাদে অ্যান্টিফাঙ্গাল ক্রিম, খোস-পাঁচড়ায় পারমেথ্রিন লোশন এবং একজিমায় ময়েশ্চারাইজার ও চিকিৎসকের পরামর্শে ক্রিম ব্যবহৃত হয়। নিজে থেকে স্টেরয়েড ক্রিম ব্যবহার করবেন না।"
+            if is_bn
+            else "Treatment depends on the condition: fungal infections (Tinea) need antifungal creams, Scabies requires prescribed permethrin lotion for the household, and Eczema responds to gentle moisturizers and doctor-prescribed topical care. Avoid over-the-counter steroid creams without medical advice."
+        )
+
+    if any(k in q for k in ["scabies", "খোস", "পাঁচড়া"]):
+        return (
+            "খোস-পাঁচড়া (Scabies) একটি ছোঁয়াচে পরজীবীজনিত চর্মরোগ, যা রাতে বেশি চুলকায়। চিকিৎসকের পরামর্শে পরিবারের সবাইকে একসাথে চিকিৎসা নিতে হয় এবং কাপড় ও বিছানা গরম পানিতে ধুতে হয়।"
+            if is_bn
+            else "Scabies is a contagious mite infestation causing intense itching, especially at night. All close household contacts usually need simultaneous treatment, and bedding/clothes should be washed in hot water."
+        )
+
+    if any(k in q for k in ["tinea", "ringworm", "দাদ", "টিনিয়া", "fungal"]):
+        return (
+            "দাদ (Tinea) একটি ছত্রাকজনিত সংক্রমণ, যাতে গোল বা রিং-আকৃতির চুলকানিযুক্ত দাগ হয়। জায়গাটি শুষ্ক ও পরিষ্কার রাখুন এবং ফার্মাসিস্ট বা চিকিৎসকের পরামর্শে অ্যান্টিফাঙ্গাল ক্রিম ব্যবহার করুন।"
+            if is_bn
+            else "Tinea (Ringworm) is a common fungal infection forming ring-shaped, scaly, itchy patches. Keep the area clean and dry, avoid sharing towels, and use an antifungal cream recommended by a pharmacist or doctor."
+        )
+
+    if any(k in q for k in ["eczema", "একজিমা", "atopic", "অ্যাটোপিক", "contact", "কন্টাক্ট"]):
+        return (
+            "একজিমা ও ডার্মাটাইটিস ছোঁয়াচে নয়। ত্বক শুষ্ক হলে সুগন্ধিমুক্ত ময়েশ্চারাইজার ব্যবহার করুন, কড়া সাবান এড়িয়ে চলুন এবং তীব্র লালচে বা রস গড়ালে চিকিৎসকের পরামর্শ নিন।"
+            if is_bn
+            else "Eczema and dermatitis are not contagious. Use fragrance-free moisturizers regularly, avoid harsh soaps or known irritants, and consult a doctor if the skin cracks, oozes, or becomes painful."
+        )
+
+    if any(k in q for k in ["vitiligo", "শ্বেতী", "সাদা"]):
+        return (
+            "শ্বেতী রোগ (Vitiligo) ছোঁয়াচে নয় এবং শরীরের রোগ প্রতিরোধ ক্ষমতার পরিবর্তনের কারণে ত্বকের রঙ হালকা হয়ে যায়। রোদ থেকে ত্বক সুরক্ষিত রাখুন এবং চর্মরোগ বিশেষজ্ঞের পরামর্শ নিন।"
+            if is_bn
+            else "Vitiligo is not contagious; it causes loss of skin pigment due to autoimmune changes. Protect affected skin from sunburn and consult a dermatologist for targeted topical or light therapy."
+        )
+
+    if any(k in q for k in ["seborrheic", "সেবোরিক", "খুশকি"]):
+        return (
+            "সেবোরিক ডার্মাটাইটিস সাধারণত মাথার ত্বক বা মুখের তৈলাক্ত অংশে খুশকি ও লালচে ভাব তৈরি করে। মেডিকেটেড অ্যান্টি-ড্যানড্রাফ শ্যাম্পু ও মৃদু ক্লিনজার ব্যবহারে এটি নিয়ন্ত্রণে থাকে।"
+            if is_bn
+            else "Seborrheic Dermatitis causes flaky, scaly patches on oily areas like the scalp, eyebrows, or sides of the nose. Medicated anti-dandruff shampoos and gentle cleansers help control flare-ups."
+        )
+
+    return (
+        "SkinAI একজিমা, দাদ (টিনিয়া), খোস-পাঁচড়া, অ্যাটোপিক ডার্মাটাইটিস, কন্টাক্ট ডার্মাটাইটিস, সেবোরিক ডার্মাটাইটিস এবং শ্বেতী রোগ সম্পর্কে প্রাথমিক তথ্য দেয়। নির্দিষ্ট কোনো রোগ সম্পর্কে জানতে নাম লিখুন অথবা ছবি স্ক্যান করুন।"
+        if is_bn
+        else "SkinAI provides preliminary information on Eczema, Tinea (Ringworm), Scabies, Atopic Dermatitis, Contact Dermatitis, Seborrheic Dermatitis, and Vitiligo. Ask about any of these conditions, symptoms, or when to see a doctor."
+    )
+
+
+@app.post("/api/chat")
+async def chat_endpoint(request: Request) -> JSONResponse:
+    """Bilingual grounded skin health Q&A endpoint."""
+    try:
+        payload = await request.json()
+    except Exception:
+        return JSONResponse({"error": "invalid_json"}, status_code=400)
+
+    question = str(payload.get("question", "")).strip()
+    lang = str(payload.get("lang", "en")).strip().lower()
+    if not question:
+        return JSONResponse({"error": "empty_question"}, status_code=400)
+
+    if os.environ.get("GEMINI_API_KEY"):
+        try:
+            from rag.retriever import answer_question
+            ans = answer_question(question, lang=lang)
+            if ans and ans.strip():
+                return JSONResponse({"answer": ans.strip(), "source": "rag"})
+        except Exception as exc:
+            logger.warning("RAG chat fallback triggered: %s", exc)
+
+    return JSONResponse({
+        "answer": _grounded_chat_answer(question, lang),
+        "source": "grounded_kb",
+    })

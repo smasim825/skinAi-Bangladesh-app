@@ -11,12 +11,10 @@ class _ChatMessage {
   const _ChatMessage({
     required this.isUser,
     required this.text,
-    this.isNotice = false,
   });
 
   final bool isUser;
   final String text;
-  final bool isNotice;
 }
 
 /// Ask AI (বাংলা/EN) screen matching the SkinAI mobile mockup & split-frontend /api/chat.
@@ -77,23 +75,12 @@ class _AskAiScreenState extends ConsumerState<AskAiScreen> {
           ),
         );
       });
-    } on DioException catch (e) {
+    } on DioException {
       if (!mounted) return;
-      final status = e.response?.statusCode;
-      final notice = status == 404
-          ? S.pick(
-              lang,
-              en: 'AI chat assistant is coming soon. In the meantime, you can browse the 7-condition guide in Health Info.',
-              bn: 'এআই চ্যাট সহকারী শীঘ্রই চালু হবে। এর মধ্যে আপনি স্বাস্থ্য তথ্য বিভাগে ৭টি চর্মরোগের বিস্তারিত নির্দেশিকা দেখতে পারেন।',
-            )
-          : S.pick(
-              lang,
-              en: 'Unable to reach the AI assistant right now. Please check your internet connection.',
-              bn: 'এই মুহূর্তে এআই সহকারীর সাথে সংযোগ করা যাচ্ছে না। আপনার ইন্টারনেট সংযোগ পরীক্ষা করুন।',
-            );
+      final fallback = _localGroundedAnswer(question, lang);
       setState(() {
         _messages.add(
-          _ChatMessage(isUser: false, text: notice, isNotice: true),
+          _ChatMessage(isUser: false, text: fallback),
         );
       });
     } finally {
@@ -102,6 +89,64 @@ class _AskAiScreenState extends ConsumerState<AskAiScreen> {
         _scrollToBottom();
       }
     }
+  }
+
+  String _localGroundedAnswer(String question, AppLanguage lang) {
+    final q = question.toLowerCase();
+    final isBn = lang == AppLanguage.bn ||
+        question.runes.any((r) => r >= 0x0980 && r <= 0x09FF);
+
+    if (q.contains('ডাক্তার') ||
+        q.contains('কখন') ||
+        q.contains('doctor') ||
+        q.contains('urgent') ||
+        q.contains('hospital')) {
+      return isBn
+          ? 'জ্বর, দ্রুত ছড়িয়ে পড়া দাগ, তীব্র ব্যথা, ফোলা বা রক্তপাত থাকলে আজই জেলা হাসপাতাল বা নিকটস্থ চিকিৎসকের কাছে যান। সাধারণ চর্মরোগ হলে ৪৮ ঘণ্টার মধ্যে উপজেলা স্বাস্থ্য কমপ্লেক্সে দেখাতে পারেন।'
+          : 'Seek urgent care TODAY at a District Hospital if you have fever, rapid spreading, severe pain, pus, or bleeding. For routine skin conditions, visit an Upazila Health Complex within 48 hours.';
+    }
+
+    if (q.contains('চিকিৎসা') ||
+        q.contains('ওষুধ') ||
+        q.contains('করণীয়') ||
+        q.contains('treatment') ||
+        q.contains('medicine') ||
+        q.contains('cream')) {
+      return isBn
+          ? 'সঠিক চিকিৎসা রোগের ধরনের ওপর নির্ভর করে। ছত্রাকজনিত দাদে অ্যান্টিফাঙ্গাল ক্রিম, খোস-পাঁচড়ায় পারমেথ্রিন লোশন এবং একজিমায় ময়েশ্চারাইজার ও চিকিৎসকের পরামর্শে ক্রিম ব্যবহৃত হয়। নিজে থেকে স্টেরয়েড ক্রিম ব্যবহার করবেন না।'
+          : 'Treatment depends on the condition: fungal infections (Tinea) need antifungal creams, Scabies requires prescribed permethrin lotion, and Eczema responds to gentle moisturizers and doctor-prescribed topical care.';
+    }
+
+    if (q.contains('scabies') || q.contains('খোস') || q.contains('পাঁচড়া')) {
+      return isBn
+          ? 'খোস-পাঁচড়া (Scabies) একটি ছোঁয়াচে পরজীবীজনিত চর্মরোগ, যা রাতে বেশি চুলকায়। চিকিৎসকের পরামর্শে পরিবারের সবাইকে একসাথে চিকিৎসা নিতে হয়।'
+          : 'Scabies is a contagious mite infestation causing intense itching, especially at night. Close household contacts usually need simultaneous treatment.';
+    }
+
+    if (q.contains('tinea') ||
+        q.contains('ringworm') ||
+        q.contains('দাদ') ||
+        q.contains('টিনিয়া')) {
+      return isBn
+          ? 'দাদ (Tinea) একটি ছত্রাকজনিত সংক্রমণ, যাতে গোল বা রিং-আকৃতির চুলকানিযুক্ত দাগ হয়। জায়গাটি শুষ্ক ও পরিষ্কার রাখুন এবং অ্যান্টিফাঙ্গাল ক্রিম ব্যবহার করুন।'
+          : 'Tinea (Ringworm) is a fungal infection forming ring-shaped, itchy patches. Keep the area clean and dry, avoid sharing towels, and use an antifungal cream.';
+    }
+
+    if (q.contains('vitiligo') || q.contains('শ্বেতী')) {
+      return isBn
+          ? 'শ্বেতী রোগ (Vitiligo) ছোঁয়াচে নয়। রোদ থেকে ত্বক সুরক্ষিত রাখুন এবং চর্মরোগ বিশেষজ্ঞের পরামর্শ নিন।'
+          : 'Vitiligo is not contagious; it causes loss of skin pigment. Protect affected skin from sunburn and consult a dermatologist.';
+    }
+
+    if (q.contains('seborrheic') || q.contains('সেবোরিক')) {
+      return isBn
+          ? 'সেবোরিক ডার্মাটাইটিস সাধারণত মাথার ত্বক বা মুখের তৈলাক্ত অংশে খুশকি ও লালচে ভাব তৈরি করে। মেডিকেটেড শ্যাম্পু ও মৃদু ক্লিনজার ব্যবহারে এটি নিয়ন্ত্রণে থাকে।'
+          : 'Seborrheic Dermatitis causes flaky, scaly patches on oily areas like the scalp or face. Medicated shampoos and gentle cleansers help control it.';
+    }
+
+    return isBn
+        ? 'SkinAI একজিমা, দাদ (টিনিয়া), খোস-পাঁচড়া, অ্যাটোপিক ডার্মাটাইটিস, কন্টাক্ট ডার্মাটাইটিস, সেবোরিক ডার্মাটাইটিস এবং শ্বেতী রোগ সম্পর্কে প্রাথমিক তথ্য দেয়। নির্দিষ্ট রোগের নাম লিখে জিজ্ঞাসা করুন।'
+        : 'SkinAI provides guidance on Eczema, Tinea (Ringworm), Scabies, Atopic Dermatitis, Contact Dermatitis, Seborrheic Dermatitis, and Vitiligo. Ask about any condition or when to see a doctor.';
   }
 
   void _scrollToBottom() {
@@ -233,16 +278,12 @@ class _AskAiScreenState extends ConsumerState<AskAiScreen> {
                         decoration: BoxDecoration(
                           color: m.isUser
                               ? AppTheme.primaryTeal
-                              : (m.isNotice
-                                  ? const Color(0xFFFFFBEB)
-                                  : Colors.white),
+                              : Colors.white,
                           borderRadius: BorderRadius.circular(16),
                           border: m.isUser
                               ? null
                               : Border.all(
-                                  color: m.isNotice
-                                      ? const Color(0xFFF6E05E)
-                                      : AppTheme.borderLight,
+                                  color: AppTheme.borderLight,
                                 ),
                         ),
                         child: Text(
