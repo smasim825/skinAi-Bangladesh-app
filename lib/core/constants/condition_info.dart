@@ -88,6 +88,7 @@ class ConditionCatalog {
       key: 'Seborrheic_Dermatitis',
       nameEn: 'Seborrheic Dermatitis',
       nameBn: 'সেবোরিক ডার্মাটাইটিস',
+      imageAsset: 'assets/images/conditions/seborrheic.jpg',
       summaryEn:
           'An inflammatory condition affecting oil-rich areas like the scalp, face, and chest, causing flaky scales and redness.',
       summaryBn:
@@ -115,6 +116,7 @@ class ConditionCatalog {
       key: 'Vitiligo',
       nameEn: 'Vitiligo',
       nameBn: 'শ্বেতী রোগ',
+      imageAsset: 'assets/images/conditions/vitiligo.jpg',
       summaryEn:
           'A non-contagious autoimmune condition where skin loses pigment cells, resulting in smooth white patches.',
       summaryBn:
