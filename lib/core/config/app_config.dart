@@ -7,7 +7,7 @@ class AppConfig {
 
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://rafilovestosuffer-skinai-bd.hf.space',
+    defaultValue: 'https://smasim825--skinai-bd-fastapi-app.us-east.modal.run',
   );
 
   static const int apiTimeoutSeconds = int.fromEnvironment(
