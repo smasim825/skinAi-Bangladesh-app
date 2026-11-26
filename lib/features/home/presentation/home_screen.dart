@@ -457,7 +457,7 @@ class _FeatureTile extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(13),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -465,20 +465,20 @@ class _FeatureTile extends StatelessWidget {
               Row(
                 children: [
                   Container(
-                    width: 34,
-                    height: 34,
+                    width: 44,
+                    height: 44,
                     decoration: BoxDecoration(
                       color: AppTheme.softTealBg,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(icon, color: AppTheme.primaryTeal, size: 19),
+                    child: Icon(icon, color: AppTheme.primaryTeal, size: 26),
                   ),
                   if (trailingIcon != null) ...[
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 10),
                     Icon(
                       trailingIcon,
                       color: AppTheme.primaryTeal.withValues(alpha: 0.65),
-                      size: 22,
+                      size: 28,
                     ),
                   ],
                 ],
