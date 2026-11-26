@@ -17,13 +17,22 @@ class ProcessingScreen extends ConsumerWidget {
       canPop: !state.isSubmitting,
       child: Scaffold(
         appBar: AppBar(
+          iconTheme: const IconThemeData(color: AppTheme.primaryTeal),
           title: Text(
             S.pick(lang, en: 'AI Screening', bn: 'এআই স্ক্রিনিং'),
           ),
           automaticallyImplyLeading: !state.isSubmitting,
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(1),
+            child: Divider(
+              height: 1,
+              thickness: 1,
+              color: AppTheme.primaryTeal.withValues(alpha: 0.25),
+            ),
+          ),
         ),
         body: Center(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: state.phase == ScreeningPhase.error
                 ? _ErrorView(
@@ -76,58 +85,60 @@ class _LoadingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isInferring = phase == ScreeningPhase.inferring;
-    final pct = (progress * 100).round();
+    final effectiveProgress = isInferring ? 0.65 : progress.clamp(0.05, 0.95);
+    final pct = (effectiveProgress * 100).round();
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 88,
-          height: 88,
+          width: 96,
+          height: 96,
           decoration: BoxDecoration(
             color: AppTheme.softTealBg,
             borderRadius: BorderRadius.circular(24),
           ),
-          child: const Center(
-            child: CircularProgressIndicator(
-              strokeWidth: 3.5,
-              color: AppTheme.primaryTeal,
-            ),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              SizedBox(
+                width: 64,
+                height: 64,
+                child: CircularProgressIndicator(
+                  strokeWidth: 4,
+                  backgroundColor: AppTheme.primaryTeal.withValues(alpha: 0.2),
+                  color: AppTheme.primaryTeal,
+                ),
+              ),
+              const Icon(
+                Icons.center_focus_weak_outlined,
+                color: AppTheme.primaryTeal,
+                size: 28,
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 26),
         Text(
-          isInferring
-              ? S.pick(
-                  lang,
-                  en: 'Analyzing Your Photo...',
-                  bn: 'আপনার ছবি বিশ্লেষণ চলছে...',
-                )
-              : S.pick(
-                  lang,
-                  en: 'Preparing Photo ($pct%)',
-                  bn: 'ছবি প্রস্তুত হচ্ছে ($pct%)',
-                ),
+          S.pick(
+            lang,
+            en: 'Analyzing your skin image',
+            bn: 'আপনার ত্বকের ছবি বিশ্লেষণ চলছে',
+          ),
           textAlign: TextAlign.center,
           style: const TextStyle(
-            fontSize: 19,
+            fontSize: 20,
             fontWeight: FontWeight.w800,
             color: AppTheme.textPrimary,
           ),
         ),
         const SizedBox(height: 10),
         Text(
-          isInferring
-              ? S.pick(
-                  lang,
-                  en: 'SkinAI is checking your photo. This usually takes a few seconds.',
-                  bn: 'SkinAI আপনার ছবিটি পরীক্ষা করছে। অনুগ্রহ করে কয়েক সেকেন্ড অপেক্ষা করুন।',
-                )
-              : S.pick(
-                  lang,
-                  en: 'Optimizing and checking image quality...',
-                  bn: 'ছবির মান যাচাই ও প্রস্তুত করা হচ্ছে...',
-                ),
+          S.pick(
+            lang,
+            en: 'SkinAI is processing your image securely.\nThis may take a few seconds.',
+            bn: 'SkinAI নিরাপদভাবে আপনার ছবিটি পরীক্ষা করছে।\nঅনুগ্রহ করে কয়েক সেকেন্ড অপেক্ষা করুন।',
+          ),
           textAlign: TextAlign.center,
           style: const TextStyle(
             fontSize: 14,
@@ -135,7 +146,31 @@ class _LoadingView extends StatelessWidget {
             color: AppTheme.textSecondary,
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 26),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              isInferring
+                  ? S.pick(lang, en: 'Processing image', bn: 'ছবি বিশ্লেষণ')
+                  : S.pick(lang, en: 'Preparing image', bn: 'ছবি প্রস্তুত হচ্ছে'),
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.primaryTeal,
+              ),
+            ),
+            Text(
+              S.pick(lang, en: 'In progress', bn: 'চলমান'),
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.primaryTeal,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
         ClipRRect(
           borderRadius: BorderRadius.circular(8),
           child: LinearProgressIndicator(
@@ -145,10 +180,133 @@ class _LoadingView extends StatelessWidget {
             color: AppTheme.primaryTeal,
           ),
         ),
+        const SizedBox(height: 10),
+        Text(
+          '$pct%',
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: AppTheme.primaryTeal,
+          ),
+        ),
         const SizedBox(height: 24),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: _StepNode(
+                label: S.pick(lang, en: 'Image received', bn: 'ছবি গৃহীত'),
+                isDone: true,
+                isActive: false,
+              ),
+            ),
+            const Padding(
+              padding: EdgeInsets.only(top: 17),
+              child: SizedBox(
+                width: 24,
+                child: Divider(thickness: 1.5, color: AppTheme.borderLight),
+              ),
+            ),
+            Expanded(
+              child: _StepNode(
+                label: S.pick(lang, en: 'AI analysis', bn: 'এআই বিশ্লেষণ'),
+                isDone: false,
+                isActive: true,
+              ),
+            ),
+            const Padding(
+              padding: EdgeInsets.only(top: 17),
+              child: SizedBox(
+                width: 24,
+                child: Divider(thickness: 1.5, color: AppTheme.borderLight),
+              ),
+            ),
+            Expanded(
+              child: _StepNode(
+                label: S.pick(lang, en: 'Preparing results', bn: 'ফলাফল তৈরি'),
+                isDone: false,
+                isActive: false,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 28),
         TextButton(
           onPressed: onCancel,
-          child: Text(S.pick(lang, en: 'Cancel', bn: 'বাতিল করুন')),
+          child: Text(
+            S.pick(lang, en: 'Cancel', bn: 'বাতিল করুন'),
+            style: const TextStyle(
+              color: AppTheme.primaryTeal,
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _StepNode extends StatelessWidget {
+  const _StepNode({
+    required this.label,
+    required this.isDone,
+    required this.isActive,
+  });
+
+  final String label;
+  final bool isDone;
+  final bool isActive;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: isDone
+                ? AppTheme.softTealBg
+                : (isActive ? Colors.white : AppTheme.surfaceAlt),
+            shape: BoxShape.circle,
+            border: isActive
+                ? Border.all(color: AppTheme.primaryTeal, width: 1.5)
+                : Border.all(color: AppTheme.borderLight),
+          ),
+          child: Center(
+            child: isDone
+                ? const Icon(
+                    Icons.check_rounded,
+                    size: 18,
+                    color: AppTheme.primaryTeal,
+                  )
+                : isActive
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.2,
+                          color: AppTheme.primaryTeal,
+                        ),
+                      )
+                    : const Icon(
+                        Icons.schedule_rounded,
+                        size: 17,
+                        color: AppTheme.textSecondary,
+                      ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 11.5,
+            fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+            color: isActive ? AppTheme.primaryTeal : AppTheme.textSecondary,
+          ),
         ),
       ],
     );

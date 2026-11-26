@@ -5,7 +5,6 @@ import 'package:skinai_bangladesh/core/constants/condition_info.dart';
 import 'package:skinai_bangladesh/core/localization/app_strings.dart';
 import 'package:skinai_bangladesh/core/network/api_exception.dart';
 import 'package:skinai_bangladesh/core/theme/app_theme.dart';
-import 'package:skinai_bangladesh/core/widgets/medical_disclaimer_banner.dart';
 import 'package:skinai_bangladesh/core/widgets/status_badge.dart';
 import 'package:skinai_bangladesh/features/screening/application/screening_controller.dart';
 import 'package:skinai_bangladesh/features/screening/data/screening_history_store.dart';
@@ -66,6 +65,39 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
     }
   }
 
+  String _confidenceBand(double confidence, AppLanguage lang) {
+    if (confidence >= 0.70) {
+      return S.pick(lang, en: 'High', bn: 'উচ্চ');
+    }
+    if (confidence >= 0.40) {
+      return S.pick(lang, en: 'Moderate', bn: 'মাঝারি');
+    }
+    return S.pick(lang, en: 'Low', bn: 'কম');
+  }
+
+  IconData _iconForSignal(String signal) {
+    switch (signal) {
+      case 'class':
+      case 'healthy':
+        return Icons.verified_user_outlined;
+      case 'confidence':
+        return Icons.bar_chart_rounded;
+      case 'red_flags':
+        return Icons.warning_amber_rounded;
+      default:
+        return Icons.info_outline_rounded;
+    }
+  }
+
+  Color _colorForSignal(String signal) {
+    switch (signal) {
+      case 'red_flags':
+        return AppTheme.tierRoutine;
+      default:
+        return AppTheme.primaryTeal;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final lang = ref.watch(languageProvider);
@@ -101,9 +133,32 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        iconTheme: const IconThemeData(color: AppTheme.primaryTeal),
         title: Text(
           S.pick(lang, en: 'Screening Result', bn: 'স্ক্রিনিং ফলাফল'),
         ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: InkWell(
+              onTap: () => context.push('/how-it-works'),
+              borderRadius: BorderRadius.circular(20),
+              child: Container(
+                width: 34,
+                height: 34,
+                decoration: const BoxDecoration(
+                  color: AppTheme.softTealBg,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.question_mark_rounded,
+                  size: 18,
+                  color: AppTheme.primaryTeal,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
@@ -111,53 +166,104 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
           // Main Prediction Card
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      StatusBadge(
-                        label: '${result.urgencyLabel} · Tier ${result.tier}',
-                        color: tierColor,
-                        icon: result.tier >= 3
-                            ? Icons.warning_amber_rounded
-                            : Icons.verified_outlined,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            StatusBadge(
+                              label:
+                                  '${result.urgencyLabel} · Tier ${result.tier}',
+                              color: tierColor,
+                              icon: result.tier >= 3
+                                  ? Icons.warning_amber_rounded
+                                  : Icons.verified_outlined,
+                            ),
+                            const SizedBox(height: 14),
+                            Text(
+                              lang == AppLanguage.bn
+                                  ? result.diseaseBn
+                                  : result.displayDiseaseEn,
+                              style: const TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w800,
+                                color: AppTheme.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              lang == AppLanguage.bn
+                                  ? result.displayDiseaseEn
+                                  : result.diseaseBn,
+                              style: const TextStyle(
+                                fontSize: 14.5,
+                                color: AppTheme.textSecondary,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      Text(
-                        '${S.pick(lang, en: "Confidence", bn: "নিশ্চয়তা")}: $pct%',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: AppTheme.textSecondary,
+                      const SizedBox(width: 12),
+                      SizedBox(
+                        width: 102,
+                        height: 102,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            SizedBox(
+                              width: 102,
+                              height: 102,
+                              child: CircularProgressIndicator(
+                                value: result.confidence.clamp(0.0, 1.0),
+                                strokeWidth: 7,
+                                backgroundColor: AppTheme.borderLight,
+                                color: AppTheme.primaryTeal,
+                              ),
+                            ),
+                            Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  S.pick(
+                                    lang,
+                                    en: 'Confidence',
+                                    bn: 'নিশ্চয়তা',
+                                  ),
+                                  style: const TextStyle(
+                                    fontSize: 10.5,
+                                    color: AppTheme.textSecondary,
+                                  ),
+                                ),
+                                Text(
+                                  '$pct%',
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppTheme.primaryTeal,
+                                  ),
+                                ),
+                                Text(
+                                  _confidenceBand(result.confidence, lang),
+                                  style: const TextStyle(
+                                    fontSize: 10.5,
+                                    color: AppTheme.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  Text(
-                    lang == AppLanguage.bn
-                        ? result.diseaseBn
-                        : result.displayDiseaseEn,
-                    style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
-                      color: AppTheme.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    lang == AppLanguage.bn
-                        ? result.displayDiseaseEn
-                        : result.diseaseBn,
-                    style: const TextStyle(
-                      fontSize: 14.5,
-                      color: AppTheme.textSecondary,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(6),
                     child: LinearProgressIndicator(
@@ -167,29 +273,47 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                       color: tierColor,
                     ),
                   ),
-                  if (result.isLowConfidence) ...[
-                    const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFF5F5),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFFFEB2B2)),
-                      ),
-                      child: Text(
-                        S.pick(
-                          lang,
-                          en: 'Low model confidence (< 40%). Please consult a healthcare professional for an accurate evaluation.',
-                          bn: 'মডেলের নিশ্চয়তা কম (< ৪০%)। সঠিক মূল্যায়নের জন্য অনুগ্রহ করে চিকিৎসকের পরামর্শ নিন।',
-                        ),
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          color: AppTheme.tierUrgent,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.all(11),
+                    decoration: BoxDecoration(
+                      color: AppTheme.scaffoldBg,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppTheme.borderLight),
                     ),
-                  ],
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 32,
+                          height: 32,
+                          decoration: const BoxDecoration(
+                            color: AppTheme.softTealBg,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.shield_outlined,
+                            size: 18,
+                            color: AppTheme.primaryTeal,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            S.pick(
+                              lang,
+                              en: 'This result is AI-generated and not a medical diagnosis. Please consult a qualified doctor for confirmation.',
+                              bn: 'এটি এআই-ভিত্তিক প্রাথমিক ফলাফল এবং ডাক্তারের চূড়ান্ত চিকিৎসা নয়। নিশ্চিত হতে চিকিৎসকের পরামর্শ নিন।',
+                            ),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              height: 1.35,
+                              color: AppTheme.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -203,79 +327,206 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    S.pick(
-                      lang,
-                      en: 'Recommended Next Step',
-                      bn: 'পরবর্তী করণীয়',
-                    ),
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    lang == AppLanguage.bn ? result.actionBn : result.actionEn,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: tierColor,
-                      height: 1.4,
+                  InkWell(
+                    onTap: () => context.push('/hospitals'),
+                    borderRadius: BorderRadius.circular(12),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            color: tierColor.withValues(alpha: 0.1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.local_hospital_rounded,
+                            color: tierColor,
+                            size: 22,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                S.pick(
+                                  lang,
+                                  en: 'Recommended Next Step',
+                                  bn: 'পরবর্তী করণীয়',
+                                ),
+                                style: const TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppTheme.primaryTeal,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                lang == AppLanguage.bn
+                                    ? result.actionBn
+                                    : result.actionEn,
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800,
+                                  color: tierColor,
+                                  height: 1.3,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          color: AppTheme.primaryTeal,
+                        ),
+                      ],
                     ),
                   ),
                   if (result.facility.isNotEmpty &&
                       result.facility != 'None') ...[
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 14),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: tierColor.withValues(alpha: 0.06),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 34,
+                            height: 34,
+                            decoration: const BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.location_on_outlined,
+                              size: 18,
+                              color: tierColor,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  S.pick(
+                                    lang,
+                                    en: 'Suggested Facility',
+                                    bn: 'প্রস্তাবিত কেন্দ্র',
+                                  ),
+                                  style: const TextStyle(
+                                    fontSize: 11.5,
+                                    color: AppTheme.textSecondary,
+                                  ),
+                                ),
+                                Text(
+                                  result.facility,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppTheme.textPrimary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: () => context.push('/hospitals'),
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(0, 36),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
+                              side: BorderSide(
+                                color: tierColor.withValues(alpha: 0.45),
+                              ),
+                              foregroundColor: tierColor,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                            ),
+                            icon: const Icon(Icons.near_me_outlined, size: 15),
+                            label: Text(
+                              S.pick(
+                                lang,
+                                en: 'Get Directions',
+                                bn: 'দিকনির্দেশনা',
+                              ),
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  if (result.reasons.isNotEmpty) ...[
+                    const SizedBox(height: 16),
                     Row(
                       children: [
-                        const Icon(Icons.local_hospital_outlined,
-                            size: 18, color: AppTheme.textSecondary),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            '${S.pick(lang, en: "Suggested Facility:", bn: "প্রস্তাবিত কেন্দ্র:")} ${result.facility}',
-                            style: const TextStyle(
-                              fontSize: 13.5,
-                              color: AppTheme.textSecondary,
-                              fontWeight: FontWeight.w600,
-                            ),
+                        Container(
+                          width: 28,
+                          height: 28,
+                          decoration: const BoxDecoration(
+                            color: AppTheme.softTealBg,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.lightbulb_outline_rounded,
+                            size: 16,
+                            color: AppTheme.primaryTeal,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          S.pick(
+                            lang,
+                            en: 'Why this triage level?',
+                            bn: 'কেন এই স্তর নির্ধারণ করা হয়েছে?',
+                          ),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.primaryTeal,
                           ),
                         ),
                       ],
                     ),
-                  ],
-                  if (result.reasons.isNotEmpty) ...[
-                    const Divider(height: 22),
-                    Text(
-                      S.pick(
-                        lang,
-                        en: 'Why this triage level?',
-                        bn: 'কেন এই স্তর নির্ধারণ করা হয়েছে?',
-                      ),
-                      style: const TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
                     ...result.reasons.map(
-                      (r) => Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
+                      (r) => Container(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppTheme.scaffoldBg,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: AppTheme.borderLight),
+                        ),
                         child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('• ',
-                                style: TextStyle(fontWeight: FontWeight.bold)),
+                            Icon(
+                              _iconForSignal(r.signal),
+                              size: 18,
+                              color: _colorForSignal(r.signal),
+                            ),
+                            const SizedBox(width: 10),
                             Expanded(
                               child: Text(
                                 lang == AppLanguage.bn ? r.bn : r.en,
                                 style: const TextStyle(
                                   fontSize: 13,
-                                  height: 1.4,
-                                  color: AppTheme.textSecondary,
+                                  height: 1.35,
+                                  color: AppTheme.textPrimary,
                                 ),
                               ),
                             ),
@@ -299,36 +550,58 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          S.pick(
-                            lang,
-                            en: 'Doctor Review Status',
-                            bn: 'চিকিৎসকের পর্যালোচনা',
+                        Container(
+                          width: 38,
+                          height: 38,
+                          decoration: const BoxDecoration(
+                            color: AppTheme.softTealBg,
+                            shape: BoxShape.circle,
                           ),
-                          style: const TextStyle(
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w700,
-                            color: AppTheme.textPrimary,
+                          child: const Icon(
+                            Icons.medical_services_outlined,
+                            size: 19,
+                            color: AppTheme.primaryTeal,
                           ),
                         ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                S.pick(
+                                  lang,
+                                  en: 'Doctor Review Status',
+                                  bn: 'চিকিৎসকের পর্যালোচনা',
+                                ),
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppTheme.primaryTeal,
+                                ),
+                              ),
+                              Text(
+                                'Case ID: ${result.caseId}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppTheme.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
                         StatusBadge(
                           label: result.doctorReview?.status.toUpperCase() ??
                               'PENDING',
                           color: result.doctorReview?.isReviewed == true
                               ? AppTheme.tierHealthy
-                              : AppTheme.primaryBlue,
+                              : AppTheme.primaryTeal,
                         ),
                       ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Case ID: ${result.caseId}',
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        color: AppTheme.textSecondary,
-                      ),
                     ),
                     if (result.doctorReview?.isReviewed == true) ...[
                       const SizedBox(height: 10),
@@ -356,7 +629,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                               height: 16,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Icon(Icons.sync_rounded, size: 18),
+                          : const Icon(Icons.medical_services_outlined, size: 18),
                       label: Text(
                         S.pick(
                           lang,
@@ -377,32 +650,66 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: Column(
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      S.pick(
-                        lang,
-                        en: 'About This Condition',
-                        bn: 'এই অবস্থা সম্পর্কে সাধারণ তথ্য',
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: const BoxDecoration(
+                        color: AppTheme.softTealBg,
+                        shape: BoxShape.circle,
                       ),
-                      style: const TextStyle(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      lang == AppLanguage.bn
-                          ? conditionInfo.summaryBn
-                          : conditionInfo.summaryEn,
-                      style: const TextStyle(
-                        fontSize: 13.5,
-                        height: 1.45,
-                        color: AppTheme.textSecondary,
+                      child: const Icon(
+                        Icons.menu_book_outlined,
+                        size: 18,
+                        color: AppTheme.primaryTeal,
                       ),
                     ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            S.pick(
+                              lang,
+                              en: 'About This Condition',
+                              bn: 'এই অবস্থা সম্পর্কে সাধারণ তথ্য',
+                            ),
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: AppTheme.primaryTeal,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            lang == AppLanguage.bn
+                                ? conditionInfo.summaryBn
+                                : conditionInfo.summaryEn,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              height: 1.4,
+                              color: AppTheme.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (conditionInfo.imageAsset != null &&
+                        conditionInfo.imageAsset!.isNotEmpty) ...[
+                      const SizedBox(width: 12),
+                      ClipOval(
+                        child: Image.asset(
+                          conditionInfo.imageAsset!,
+                          width: 68,
+                          height: 68,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -410,23 +717,47 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
             const SizedBox(height: 14),
           ],
 
-          MedicalDisclaimerBanner(lang: lang),
-          const SizedBox(height: 16),
-
-          if (result.tier >= 2) ...[
-            ElevatedButton.icon(
-              onPressed: () => context.go('/hospitals'),
-              icon: const Icon(Icons.local_hospital_rounded),
-              label: Text(
-                S.pick(
-                  lang,
-                  en: 'Find Nearby Hospitals',
-                  bn: 'নিকটস্থ হাসপাতাল খুঁজুন',
-                ),
-              ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF6F8F7),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppTheme.borderLight),
             ),
-            const SizedBox(height: 10),
-          ],
+            child: Row(
+              children: [
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: const BoxDecoration(
+                    color: AppTheme.softTealBg,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.verified_user_outlined,
+                    size: 17,
+                    color: AppTheme.primaryTeal,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    S.pick(
+                      lang,
+                      en: 'This app is for screening support only and does not replace professional medical advice.',
+                      bn: 'এই অ্যাপটি শুধুমাত্র প্রাথমিক স্ক্রিনিং সহায়তার জন্য এবং পেশাদার চিকিৎসা পরামর্শের বিকল্প নয়।',
+                    ),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      height: 1.35,
+                      color: AppTheme.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
           OutlinedButton(
             onPressed: () {
               ref.read(screeningControllerProvider.notifier).resetFlow();
