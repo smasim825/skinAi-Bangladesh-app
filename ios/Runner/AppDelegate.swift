@@ -1,12 +1,14 @@
 import CoreML
 import Flutter
+import QuickLook
 import UIKit
 
 @main
-@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate, QLPreviewControllerDataSource {
   private var compiledModelUrl: URL?
   private var cachedSourcePath: String?
   private var cachedModel: MLModel?
+  private var previewPdfUrl: URL?
 
   override func application(
     _ application: UIApplication,
@@ -24,6 +26,26 @@ import UIKit
     )
 
     channel.setMethodCallHandler { [weak self] call, result in
+      if call.method == "openPdf" {
+        guard
+          let args = call.arguments as? [String: Any],
+          let filePath = args["filePath"] as? String
+        else {
+          result(
+            FlutterError(
+              code: "INVALID_ARGS",
+              message: "Missing filePath.",
+              details: nil
+            )
+          )
+          return
+        }
+        DispatchQueue.main.async {
+          self?.presentPdfPreview(at: filePath, result: result)
+        }
+        return
+      }
+
       guard call.method == "runInference" else {
         result(FlutterMethodNotImplemented)
         return
@@ -134,5 +156,44 @@ import UIKit
     self.cachedSourcePath = sourcePath
     self.cachedModel = model
     return model
+  }
+
+  private func presentPdfPreview(at filePath: String, result: @escaping FlutterResult) {
+    previewPdfUrl = URL(fileURLWithPath: filePath)
+    let previewController = QLPreviewController()
+    previewController.dataSource = self
+
+    guard
+      let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+      let root = scene.windows.first(where: { $0.isKeyWindow })?.rootViewController
+    else {
+      result(
+        FlutterError(
+          code: "NO_ROOT_VC",
+          message: "Unable to find root view controller.",
+          details: nil
+        )
+      )
+      return
+    }
+
+    var presenter = root
+    while let presented = presenter.presentedViewController {
+      presenter = presented
+    }
+    presenter.present(previewController, animated: true) {
+      result(true)
+    }
+  }
+
+  func numberOfPreviewItems(in controller: QLPreviewController) -> Int {
+    return previewPdfUrl == nil ? 0 : 1
+  }
+
+  func previewController(
+    _ controller: QLPreviewController,
+    previewItemAt index: Int
+  ) -> QLPreviewItem {
+    return previewPdfUrl! as NSURL
   }
 }
