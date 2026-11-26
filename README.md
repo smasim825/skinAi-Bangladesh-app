@@ -71,6 +71,15 @@ Production-quality Flutter mobile client for **SkinAI Bangladesh**, an AI-assist
    ```
    *(Automatically triggers Hot Reload whenever any file in `lib/` changes.)*
 
+7. **Run the included `SkinBD` Python backend (`backend/`) + Flutter app together:**
+   ```bash
+   ./scripts/run_all.sh
+   ```
+   Or target a specific device (such as the iPhone 17 Simulator):
+   ```bash
+   ./scripts/run_all.sh 1270A9B2-DB77-470E-AF2F-CDBD8DEEB89B
+   ```
+
 ---
 
 ## Building the Release Android APK

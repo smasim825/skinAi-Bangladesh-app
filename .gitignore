@@ -62,3 +62,12 @@ key.properties
 .env
 .env.*
 !.env.example
+
+# Python Backend runtime artifacts
+backend/__pycache__/
+**/__pycache__/
+*.py[cod]
+backend/.venv/
+backend/*.db
+backend/*.sqlite3
+backend/.env
