@@ -529,8 +529,8 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                 content: Text(
                   S.pick(
                     lang,
-                    en: 'UI Preview only: ${selectedDoc.nameEn} on ${_dates[_selectedDateIndex]} (Phase 2 booking backend pending).',
-                    bn: 'এটি শুধুমাত্র UI প্রিভিউ: ${selectedDoc.nameBn} (${_dates[_selectedDateIndex]}) — Phase 2 ব্যাকএন্ড যুক্ত হলে সক্রিয় হবে।',
+                    en: 'Preview only: ${selectedDoc.nameEn} on ${_dates[_selectedDateIndex]} — online booking coming soon.',
+                    bn: 'এটি শুধুমাত্র প্রিভিউ: ${selectedDoc.nameBn} (${_dates[_selectedDateIndex]}) — অনলাইন বুকিং শীঘ্রই চালু হবে।',
                   ),
                 ),
               ),

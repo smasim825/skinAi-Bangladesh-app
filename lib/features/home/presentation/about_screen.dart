@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:skinai_bangladesh/core/config/app_config.dart';
 import 'package:skinai_bangladesh/core/localization/app_strings.dart';
 import 'package:skinai_bangladesh/core/theme/app_theme.dart';
 import 'package:skinai_bangladesh/core/widgets/medical_disclaimer_banner.dart';
@@ -48,20 +47,20 @@ class AboutScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 14),
                   _InfoRow(
-                    label: S.pick(lang, en: 'Cloud AI Model', bn: 'ক্লাউড এআই মডেল'),
-                    value: 'BD-SkinNet (Swin + CBAM, Server-side)',
+                    label: S.pick(lang, en: 'AI Model', bn: 'এআই মডেল'),
+                    value: 'BD-SkinNet (Swin + CBAM)',
                   ),
                   _InfoRow(
-                    label: S.pick(lang, en: 'Backend Endpoint', bn: 'ব্যাকএন্ড সার্ভার'),
-                    value: AppConfig.apiBaseUrl,
-                  ),
-                  _InfoRow(
-                    label: S.pick(lang, en: 'On-device Weights', bn: 'ডিভাইসে মডেল'),
+                    label: S.pick(lang, en: 'Conditions', bn: 'শনাক্তযোগ্য রোগ'),
                     value: S.pick(
                       lang,
-                      en: 'None (100% cloud inference)',
-                      bn: 'নেই (১০০% ক্লাউড ইনফারেন্স)',
+                      en: '7 Skin Conditions + Normal Skin',
+                      bn: '৭টি চর্মরোগ ও স্বাভাবিক ত্বক',
                     ),
+                  ),
+                  _InfoRow(
+                    label: S.pick(lang, en: 'Languages', bn: 'ভাষা'),
+                    value: 'English & বাংলা',
                   ),
                 ],
               ),

@@ -1211,14 +1211,14 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                     (hasImage && !state.isSubmitting && !_processingImage)
                         ? _submit
                         : null,
-                icon: const Icon(Icons.cloud_upload_rounded, size: 18),
+                icon: const Icon(Icons.auto_awesome_rounded, size: 18),
                 label: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
                     S.pick(
                       lang,
-                      en: 'Analyze with Cloud AI',
-                      bn: 'ক্লাউড এআই দিয়ে পরীক্ষা করুন',
+                      en: 'Analyze Skin Photo',
+                      bn: 'ত্বকের ছবি পরীক্ষা করুন',
                     ),
                   ),
                 ),

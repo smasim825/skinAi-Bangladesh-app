@@ -117,8 +117,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
         _checking = false;
         _errorMsg = S.pick(
           lang,
-          en: 'Unable to reach SkinAI cloud server.',
-          bn: 'SkinAI ক্লাউড সার্ভারের সাথে সংযোগ করা যাচ্ছে না।',
+          en: 'Unable to connect right now. Please check your internet connection.',
+          bn: 'এই মুহূর্তে সংযোগ করা যাচ্ছে না। আপনার ইন্টারনেট সংযোগ দেখুন।',
         );
       });
     }
@@ -297,8 +297,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
           Text(
             S.pick(
               lang,
-              en: 'Checking cloud AI server...',
-              bn: 'ক্লাউড এআই সার্ভার যাচাই করা হচ্ছে...',
+              en: 'Preparing SkinAI...',
+              bn: 'SkinAI প্রস্তুত হচ্ছে...',
             ),
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.85),
@@ -319,13 +319,13 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             _health!.modelLoaded
                 ? S.pick(
                     lang,
-                    en: 'Cloud AI model ready',
-                    bn: 'ক্লাউড এআই মডেল প্রস্তুত',
+                    en: 'SkinAI is ready',
+                    bn: 'SkinAI প্রস্তুত',
                   )
                 : S.pick(
                     lang,
-                    en: 'Connected (AI model warming up)',
-                    bn: 'সংযুক্ত (এআই মডেল প্রস্তুত হচ্ছে)',
+                    en: 'Getting AI ready...',
+                    bn: 'এআই প্রস্তুত হচ্ছে...',
                   ),
             style: const TextStyle(
               color: Colors.white,

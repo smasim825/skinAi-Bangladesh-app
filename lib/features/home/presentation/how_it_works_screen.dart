@@ -31,12 +31,12 @@ class HowItWorksScreen extends ConsumerWidget {
         ),
       ),
       (
-        icon: Icons.cloud_done_outlined,
-        title: S.pick(lang, en: '3. Cloud AI Analysis & Triage', bn: '৩. ক্লাউড এআই বিশ্লেষণ ও পরামর্শ'),
+        icon: Icons.auto_awesome_outlined,
+        title: S.pick(lang, en: '3. AI Analysis & Triage', bn: '৩. এআই বিশ্লেষণ ও পরামর্শ'),
         desc: S.pick(
           lang,
-          en: 'Our cloud BD-SkinNet model analyzes the image and returns the predicted condition, confidence, and recommended facility tier.',
-          bn: 'আমাদের ক্লাউড BD-SkinNet মডেল ছবিটি বিশ্লেষণ করে সম্ভাব্য রোগ, নিশ্চয়তা এবং কোন স্বাস্থ্যকেন্দ্রে যাবেন তার নির্দেশনা দেয়।',
+          en: 'SkinAI analyzes the image and returns a preliminary assessment, confidence level, and recommended care facility.',
+          bn: 'SkinAI ছবিটি বিশ্লেষণ করে সম্ভাব্য রোগ, নিশ্চয়তা এবং কোন স্বাস্থ্যকেন্দ্রে যাবেন তার নির্দেশনা দেয়।',
         ),
       ),
     ];

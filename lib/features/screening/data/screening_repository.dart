@@ -29,8 +29,8 @@ class ScreeningRepository {
       if (data == null) {
         throw const ApiException(
           code: 'invalid_response',
-          messageEn: 'Unexpected empty response from server.',
-          messageBn: 'সার্ভার থেকে সঠিক উত্তর পাওয়া যায়নি।',
+          messageEn: 'Unexpected empty response. Please try again.',
+          messageBn: 'সঠিক উত্তর পাওয়া যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।',
         );
       }
       return HealthStatus.fromJson(data);
@@ -83,8 +83,8 @@ class ScreeningRepository {
       if (data == null) {
         throw const ApiException(
           code: 'invalid_response',
-          messageEn: 'Server returned an empty screening response.',
-          messageBn: 'সার্ভার থেকে স্ক্রিনিং ফলাফল পাওয়া যায়নি।',
+          messageEn: 'Could not get a screening result. Please try again.',
+          messageBn: 'স্ক্রিনিং ফলাফল পাওয়া যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।',
         );
       }
       return ScreeningResult.fromApiJson(
@@ -109,8 +109,8 @@ class ScreeningRepository {
       if (data == null) {
         throw const ApiException(
           code: 'invalid_response',
-          messageEn: 'Unexpected empty response from server.',
-          messageBn: 'সার্ভার থেকে সঠিক উত্তর পাওয়া যায়নি।',
+          messageEn: 'Unexpected empty response. Please try again.',
+          messageBn: 'সঠিক উত্তর পাওয়া যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।',
         );
       }
       return DoctorReviewStatus.fromJson(data);
@@ -135,9 +135,9 @@ class ScreeningRepository {
       return const ApiException(
         code: 'timeout',
         messageEn:
-            'The server is taking longer than expected. Please check your connection and try again.',
+            'Analysis is taking longer than expected. Please check your connection and try again.',
         messageBn:
-            'সার্ভার থেকে উত্তর আসতে সময় লাগছে। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।',
+            'বিশ্লেষণে স্বাভাবিকের চেয়ে বেশি সময় লাগছে। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।',
         retryable: true,
       );
     }
@@ -146,9 +146,9 @@ class ScreeningRepository {
       return const ApiException(
         code: 'network_error',
         messageEn:
-            'Unable to reach the SkinAI cloud server. Please check your internet connection.',
+            'Unable to connect right now. Please check your internet connection.',
         messageBn:
-            'SkinAI ক্লাউড সার্ভারের সাথে সংযোগ করা যাচ্ছে না। আপনার ইন্টারনেট সংযোগ দেখুন।',
+            'এই মুহূর্তে সংযোগ করা যাচ্ছে না। আপনার ইন্টারনেট সংযোগ দেখুন।',
         retryable: true,
       );
     }
@@ -224,10 +224,8 @@ class ScreeningRepository {
           code: status != null ? 'http_$status' : 'unknown_error',
           statusCode: status,
           retryable: true,
-          messageEn:
-              'Something went wrong while communicating with the server. Please try again.',
-          messageBn:
-              'সার্ভারের সাথে যোগাযোগ করতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।',
+          messageEn: 'Something went wrong. Please try again.',
+          messageBn: 'একটি সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।',
         );
     }
   }

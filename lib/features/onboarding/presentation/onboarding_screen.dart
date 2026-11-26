@@ -59,16 +59,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         .setLanguage(selected),
                   ),
                   _OnboardingSlide(
-                    icon: Icons.cloud_upload_outlined,
+                    icon: Icons.health_and_safety_outlined,
                     title: S.pick(
                       lang,
-                      en: 'How Cloud AI Screening Works',
-                      bn: 'ক্লাউড এআই স্ক্রিনিং কীভাবে কাজ করে',
+                      en: 'How AI Screening Works',
+                      bn: 'এআই স্ক্রিনিং কীভাবে কাজ করে',
                     ),
                     body: S.pick(
                       lang,
-                      en: '1. Take or choose a clear photo.\n2. Our cloud server analyzes 7 common skin conditions plus normal skin.\n3. You receive a triage urgency level and recommended next steps.',
-                      bn: '১. পরিষ্কার ও আলোযুক্ত ছবি তুলুন বা নির্বাচন করুন।\n২. আমাদের ক্লাউড সার্ভার ৭টি সাধারণ চর্মরোগ ও স্বাভাবিক ত্বক বিশ্লেষণ করে।\n৩. আপনি জরুরি মাত্রা ও পরবর্তী করণীয় জানতে পারবেন।',
+                      en: '1. Take or choose a clear photo.\n2. SkinAI checks for 7 common skin conditions plus normal skin.\n3. You receive a triage urgency level and recommended next steps.',
+                      bn: '১. পরিষ্কার ও আলোযুক্ত ছবি তুলুন বা নির্বাচন করুন।\n২. SkinAI ৭টি সাধারণ চর্মরোগ ও স্বাভাবিক ত্বক বিশ্লেষণ করে।\n৩. আপনি জরুরি মাত্রা ও পরবর্তী করণীয় জানতে পারবেন।',
                     ),
                   ),
                   _ConsentSlide(
@@ -418,8 +418,8 @@ class _ConsentSlide extends StatelessWidget {
             ),
             description: S.pick(
               lang,
-              en: 'Photos are sent securely over HTTPS to our cloud server for AI analysis. By default, images are not stored after inference unless you explicitly opt in for doctor review (7-day auto-delete, EXIF stripped). Raw images are never saved in your app history.',
-              bn: 'ছবিগুলো HTTPS-এর মাধ্যমে নিরাপদে ক্লাউড সার্ভারে পাঠানো হয়। আপনি ডাক্তারের পর্যালোচনার জন্য সম্মতি না দিলে ছবি সংরক্ষণ করা হয় না। আপনার অ্যাপের হিস্ট্রিতে কোনো মূল ছবি সংরক্ষিত থাকে না।',
+              en: 'Photos are encrypted in transit for AI analysis. By default, images are not stored unless you explicitly opt in for doctor review (auto-deleted after 7 days). Raw images are never saved in your app history.',
+              bn: 'বিশ্লেষণের জন্য ছবিগুলো নিরাপদ ও এনক্রিপ্টেডভাবে যাচাই করা হয়। আপনি ডাক্তারের পর্যালোচনার জন্য সম্মতি না দিলে ছবি সংরক্ষণ করা হয় না। আপনার অ্যাপের হিস্ট্রিতে কোনো মূল ছবি সংরক্ষিত থাকে না।',
             ),
           ),
           const SizedBox(height: 16),

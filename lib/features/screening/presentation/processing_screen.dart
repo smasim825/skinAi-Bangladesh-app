@@ -100,13 +100,13 @@ class _LoadingView extends StatelessWidget {
           isInferring
               ? S.pick(
                   lang,
-                  en: 'Analyzing on Cloud Server...',
-                  bn: 'ক্লাউড সার্ভারে বিশ্লেষণ চলছে...',
+                  en: 'Analyzing Your Photo...',
+                  bn: 'আপনার ছবি বিশ্লেষণ চলছে...',
                 )
               : S.pick(
                   lang,
-                  en: 'Uploading Photo ($pct%)',
-                  bn: 'ছবি আপলোড হচ্ছে ($pct%)',
+                  en: 'Preparing Photo ($pct%)',
+                  bn: 'ছবি প্রস্তুত হচ্ছে ($pct%)',
                 ),
           textAlign: TextAlign.center,
           style: const TextStyle(
@@ -120,13 +120,13 @@ class _LoadingView extends StatelessWidget {
           isInferring
               ? S.pick(
                   lang,
-                  en: 'BD-SkinNet is running inference on the secure server. This usually takes a few seconds.',
-                  bn: 'BD-SkinNet নিরাপদ সার্ভারে ছবিটি পরীক্ষা করছে। অনুগ্রহ করে কয়েক সেকেন্ড অপেক্ষা করুন।',
+                  en: 'SkinAI is checking your photo. This usually takes a few seconds.',
+                  bn: 'SkinAI আপনার ছবিটি পরীক্ষা করছে। অনুগ্রহ করে কয়েক সেকেন্ড অপেক্ষা করুন।',
                 )
               : S.pick(
                   lang,
-                  en: 'Sending compressed image securely over HTTPS...',
-                  bn: 'HTTPS-এর মাধ্যমে নিরাপদে ছবি পাঠানো হচ্ছে...',
+                  en: 'Optimizing and checking image quality...',
+                  bn: 'ছবির মান যাচাই ও প্রস্তুত করা হচ্ছে...',
                 ),
           textAlign: TextAlign.center,
           style: const TextStyle(

@@ -71,8 +71,8 @@ class _AskAiScreenState extends ConsumerState<AskAiScreen> {
                 ? answer
                 : S.pick(
                     lang,
-                    en: 'No answer returned from the server.',
-                    bn: 'সার্ভার থেকে কোনো উত্তর পাওয়া যায়নি।',
+                    en: 'No answer available right now. Please try again.',
+                    bn: 'এই মুহূর্তে কোনো উত্তর পাওয়া যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।',
                   ),
           ),
         );
@@ -83,8 +83,8 @@ class _AskAiScreenState extends ConsumerState<AskAiScreen> {
       final notice = status == 404
           ? S.pick(
               lang,
-              en: 'The /api/chat endpoint (RAG assistant) is defined in the split-frontend branch and is not yet deployed on the live server. You can browse the grounded 7-condition guide in Health Info.',
-              bn: 'লাইভ সার্ভারে এখনো /api/chat (RAG সহকারী) চালু করা হয়নি। আপনি স্বাস্থ্য তথ্য বিভাগে ৭টি চর্মরোগের বিস্তারিত নির্দেশিকা দেখতে পারেন।',
+              en: 'AI chat assistant is coming soon. In the meantime, you can browse the 7-condition guide in Health Info.',
+              bn: 'এআই চ্যাট সহকারী শীঘ্রই চালু হবে। এর মধ্যে আপনি স্বাস্থ্য তথ্য বিভাগে ৭টি চর্মরোগের বিস্তারিত নির্দেশিকা দেখতে পারেন।',
             )
           : S.pick(
               lang,

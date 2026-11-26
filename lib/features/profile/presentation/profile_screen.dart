@@ -1,60 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:skinai_bangladesh/core/config/app_config.dart';
 import 'package:skinai_bangladesh/core/localization/app_strings.dart';
 import 'package:skinai_bangladesh/core/theme/app_theme.dart';
-import 'package:skinai_bangladesh/features/screening/data/screening_repository.dart';
 
-class ProfileScreen extends ConsumerStatefulWidget {
+class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
-  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
-}
-
-class _ProfileScreenState extends ConsumerState<ProfileScreen> {
-  bool _checkingHealth = false;
-  String? _healthNote;
-
-  Future<void> _checkServer() async {
-    setState(() {
-      _checkingHealth = true;
-      _healthNote = null;
-    });
-    final lang = ref.read(languageProvider);
-    try {
-      final h = await ref.read(screeningRepositoryProvider).checkHealth();
-      if (!mounted) return;
-      setState(() {
-        _healthNote = h.modelLoaded
-            ? S.pick(
-                lang,
-                en: 'Connected — Cloud AI model loaded',
-                bn: 'সংযুক্ত — ক্লাউড এআই মডেল চালু আছে',
-              )
-            : S.pick(
-                lang,
-                en: 'Connected — AI model warming up',
-                bn: 'সংযুক্ত — এআই মডেল প্রস্তুত হচ্ছে',
-              );
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _healthNote = S.pick(
-          lang,
-          en: 'Unable to reach cloud server right now',
-          bn: 'এই মুহূর্তে ক্লাউড সার্ভারের সাথে সংযোগ হচ্ছে না',
-        );
-      });
-    } finally {
-      if (mounted) setState(() => _checkingHealth = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final lang = ref.watch(languageProvider);
 
     return Scaffold(
@@ -85,7 +39,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
           const SizedBox(height: 12),
 
-          // Cloud Backend Status
+          // Upcoming Features
           Card(
             child: Padding(
               padding: const EdgeInsets.all(14),
@@ -95,70 +49,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   Text(
                     S.pick(
                       lang,
-                      en: 'Cloud AI Backend',
-                      bn: 'ক্লাউড এআই সার্ভার',
-                    ),
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    AppConfig.apiBaseUrl,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      color: AppTheme.textSecondary,
-                    ),
-                  ),
-                  if (_healthNote != null) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      _healthNote!,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.primaryTeal,
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 10),
-                  OutlinedButton.icon(
-                    onPressed: _checkingHealth ? null : _checkServer,
-                    icon: _checkingHealth
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.cloud_sync_outlined, size: 18),
-                    label: Text(
-                      S.pick(
-                        lang,
-                        en: 'Test Backend Connection',
-                        bn: 'সার্ভার সংযোগ পরীক্ষা করুন',
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-
-          // Features Not Yet Exposed by Backend REST API
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    S.pick(
-                      lang,
-                      en: 'Upcoming Integrations (Backend API Pending)',
-                      bn: 'আসন্ন সুবিধাসমূহ (ব্যাকএন্ড এপিআই অপেক্ষমাণ)',
+                      en: 'Upcoming Features',
+                      bn: 'আসন্ন সুবিধাসমূহ',
                     ),
                     style: const TextStyle(
                       fontSize: 14.5,
