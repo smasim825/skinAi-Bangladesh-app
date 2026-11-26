@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:skinai_bangladesh/core/network/api_exception.dart';
+import 'package:skinai_bangladesh/core/services/offline/offline_model_manager.dart';
+import 'package:skinai_bangladesh/features/screening/data/offline_screening_service.dart';
 import 'package:skinai_bangladesh/features/screening/data/screening_history_store.dart';
 import 'package:skinai_bangladesh/features/screening/data/screening_repository.dart';
 import 'package:skinai_bangladesh/features/screening/domain/image_validator.dart';
@@ -166,27 +168,46 @@ class ScreeningController extends StateNotifier<ScreeningState> {
     );
 
     try {
-      final repo = _ref.read(screeningRepositoryProvider);
-      final result = await repo.submitScreening(
-        imageBytes: bytes,
-        fileName: fileName,
-        redFlags: state.redFlags,
-        district: state.district,
-        consentForDoctorReview: state.consentForDoctorReview,
-        cancelToken: _cancelToken,
-        onUploadProgress: (sent, total) {
-          if (!mounted) return;
-          if (total > 0) {
-            final ratio = (sent / total).clamp(0.0, 1.0);
-            state = state.copyWith(
-              uploadProgress: ratio,
-              phase: ratio >= 1.0
-                  ? ScreeningPhase.inferring
-                  : ScreeningPhase.uploading,
+      final offlineState = _ref.read(offlineModelProvider);
+      final ScreeningResult result;
+
+      if (offlineState.mode == ScreeningMode.offline &&
+          offlineState.canUseOffline) {
+        state = state.copyWith(
+          phase: ScreeningPhase.inferring,
+          uploadProgress: 1.0,
+        );
+        result = await _ref
+            .read(offlineScreeningServiceProvider)
+            .runOfflineScreening(
+              modelPath: offlineState.modelPath!,
+              imageBytes: bytes,
+              redFlags: state.redFlags,
+              district: state.district,
             );
-          }
-        },
-      );
+      } else {
+        final repo = _ref.read(screeningRepositoryProvider);
+        result = await repo.submitScreening(
+          imageBytes: bytes,
+          fileName: fileName,
+          redFlags: state.redFlags,
+          district: state.district,
+          consentForDoctorReview: state.consentForDoctorReview,
+          cancelToken: _cancelToken,
+          onUploadProgress: (sent, total) {
+            if (!mounted) return;
+            if (total > 0) {
+              final ratio = (sent / total).clamp(0.0, 1.0);
+              state = state.copyWith(
+                uploadProgress: ratio,
+                phase: ratio >= 1.0
+                    ? ScreeningPhase.inferring
+                    : ScreeningPhase.uploading,
+              );
+            }
+          },
+        );
+      }
 
       await _ref.read(screeningHistoryProvider.notifier).addResult(result);
 

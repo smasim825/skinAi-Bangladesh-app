@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skinai_bangladesh/core/localization/app_strings.dart';
+import 'package:skinai_bangladesh/core/services/offline/offline_model_manager.dart';
 import 'package:skinai_bangladesh/core/theme/app_theme.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -10,6 +11,8 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lang = ref.watch(languageProvider);
+    final offlineState = ref.watch(offlineModelProvider);
+    final offlineNotifier = ref.read(offlineModelProvider.notifier);
 
     return Scaffold(
       appBar: AppBar(
@@ -36,6 +39,14 @@ class ProfileScreen extends ConsumerWidget {
                 onChanged: (_) => ref.read(languageProvider.notifier).toggle(),
               ),
             ),
+          ),
+          const SizedBox(height: 12),
+
+          // Online / Offline Screening Mode
+          _OfflineModeCard(
+            lang: lang,
+            state: offlineState,
+            notifier: offlineNotifier,
           ),
           const SizedBox(height: 12),
 
@@ -147,6 +158,197 @@ class _UnavailableTile extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _OfflineModeCard extends StatelessWidget {
+  const _OfflineModeCard({
+    required this.lang,
+    required this.state,
+    required this.notifier,
+  });
+
+  final AppLanguage lang;
+  final OfflineModelState state;
+  final OfflineModelNotifier notifier;
+
+  @override
+  Widget build(BuildContext context) {
+    final isOffline = state.mode == ScreeningMode.offline;
+    final pct = (state.downloadProgress * 100).round();
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.offline_bolt_outlined,
+                  color: AppTheme.primaryTeal,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    S.pick(
+                      lang,
+                      en: 'Screening Mode',
+                      bn: 'স্ক্রিনিং মোড',
+                    ),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.textPrimary,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: AppTheme.softTealBg,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    isOffline
+                        ? S.pick(lang, en: 'Offline', bn: 'অফলাইন')
+                        : S.pick(lang, en: 'Online', bn: 'অনলাইন'),
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.primaryTeal,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              isOffline
+                  ? S.pick(
+                      lang,
+                      en: 'Running AI screening directly on your device without internet.',
+                      bn: 'ইন্টারনেট ছাড়াই সরাসরি আপনার ফোনে এআই স্ক্রিনিং চলছে।',
+                    )
+                  : S.pick(
+                      lang,
+                      en: 'Uses internet to keep app size small. Download the offline pack below if you need scanning without Wi-Fi or mobile data.',
+                      bn: 'অ্যাপের সাইজ ছোট রাখতে ইন্টারনেট ব্যবহার হয়। ওয়াই-ফাই বা মোবাইল ডেটা ছাড়া ব্যবহার করতে চাইলে নিচের অফলাইন প্যাক ডাউনলোড করুন।',
+                    ),
+              style: const TextStyle(
+                fontSize: 12.5,
+                height: 1.4,
+                color: AppTheme.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            SegmentedButton<ScreeningMode>(
+              segments: [
+                ButtonSegment(
+                  value: ScreeningMode.online,
+                  icon: const Icon(Icons.wifi_rounded, size: 18),
+                  label: Text(S.pick(lang, en: 'Online', bn: 'অনলাইন')),
+                ),
+                ButtonSegment(
+                  value: ScreeningMode.offline,
+                  enabled: state.canUseOffline,
+                  icon: const Icon(Icons.download_done_rounded, size: 18),
+                  label: Text(S.pick(lang, en: 'Offline', bn: 'অফলাইন')),
+                ),
+              ],
+              selected: {state.mode},
+              onSelectionChanged: (selected) {
+                if (selected.isNotEmpty) {
+                  notifier.setMode(selected.first);
+                }
+              },
+            ),
+            const SizedBox(height: 12),
+            if (state.isDownloading) ...[
+              LinearProgressIndicator(
+                value: state.downloadProgress > 0 ? state.downloadProgress : null,
+                color: AppTheme.primaryTeal,
+                backgroundColor: AppTheme.softTealBg,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              const SizedBox(height: 6),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    S.pick(
+                      lang,
+                      en: 'Downloading offline AI pack ($pct%)...',
+                      bn: 'অফলাইন এআই প্যাক ডাউনলোড হচ্ছে ($pct%)...',
+                    ),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppTheme.textSecondary,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: notifier.cancelDownload,
+                    child: Text(S.pick(lang, en: 'Cancel', bn: 'বাতিল')),
+                  ),
+                ],
+              ),
+            ] else if (state.isDownloaded) ...[
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      S.pick(
+                        lang,
+                        en: 'Offline AI pack ready (${state.formattedSizeMb})',
+                        bn: 'অফলাইন এআই প্যাক প্রস্তুত (${state.formattedSizeMb})',
+                      ),
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.primaryTeal,
+                      ),
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: notifier.deleteOfflinePack,
+                    icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                    label: Text(S.pick(lang, en: 'Remove', bn: 'মুছুন')),
+                  ),
+                ],
+              ),
+            ] else ...[
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: notifier.downloadOfflinePack,
+                  icon: const Icon(Icons.download_for_offline_outlined, size: 18),
+                  label: Text(
+                    S.pick(
+                      lang,
+                      en: 'Download Offline AI Pack',
+                      bn: 'অফলাইন এআই প্যাক ডাউনলোড করুন',
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            if (state.errorMessageEn != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                lang == AppLanguage.bn
+                    ? (state.errorMessageBn ?? state.errorMessageEn!)
+                    : state.errorMessageEn!,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppTheme.tierUrgent,
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

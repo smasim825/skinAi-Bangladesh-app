@@ -28,7 +28,7 @@ except ImportError:
 
 from fastapi import FastAPI, File, Form, Header, HTTPException, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 
 from whatsapp import meta_client, telegram_client, router
 from whatsapp.state import store
@@ -360,3 +360,51 @@ def get_case_status(case_id: str) -> JSONResponse:
             "dr_action_bn": act["bengali_text"],
         })
     return JSONResponse(out)
+
+
+def _resolve_onnx_path() -> str | None:
+    candidates = [
+        os.environ.get("SKINAI_ONNX_PATH", ""),
+        os.path.join(os.path.dirname(os.path.dirname(__file__)), "model", "checkpoints", "bd_skinnet.onnx"),
+    ]
+    for path in candidates:
+        if path and os.path.isfile(path):
+            return path
+    return None
+
+
+@app.get("/api/offline-model/meta")
+def offline_model_meta() -> JSONResponse:
+    """Metadata for optional in-app offline AI model download."""
+    from model.disease_labels import CLASS_NAMES
+
+    onnx_path = _resolve_onnx_path()
+    if onnx_path is None:
+        return JSONResponse({
+            "available": False,
+            "size_bytes": 0,
+            "version": "1.0",
+            "labels": CLASS_NAMES,
+        })
+    return JSONResponse({
+        "available": True,
+        "size_bytes": os.path.getsize(onnx_path),
+        "version": "1.0",
+        "labels": CLASS_NAMES,
+    })
+
+
+@app.get("/api/offline-model")
+def download_offline_model() -> Response:
+    """Stream exported bd_skinnet.onnx for optional offline mobile screening."""
+    onnx_path = _resolve_onnx_path()
+    if onnx_path is None:
+        return JSONResponse(
+            {"error": "offline_model_not_ready"},
+            status_code=404,
+        )
+    return FileResponse(
+        onnx_path,
+        media_type="application/octet-stream",
+        filename="bd_skinnet.onnx",
+    )
