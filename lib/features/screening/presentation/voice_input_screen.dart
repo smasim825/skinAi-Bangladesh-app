@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:skinai_bangladesh/core/localization/app_strings.dart';
 import 'package:skinai_bangladesh/core/theme/app_theme.dart';
 import 'package:skinai_bangladesh/features/screening/application/screening_controller.dart';
-import 'package:skinai_bangladesh/features/screening/presentation/speech_helper.dart';
+import 'package:skinai_bangladesh/core/services/speech/speech_helper.dart';
 
 /// Step 1 of 3: Voice / Symptom Input screen matching the SkinAI mobile mockup.
 class VoiceInputScreen extends ConsumerStatefulWidget {

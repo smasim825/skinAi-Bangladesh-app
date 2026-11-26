@@ -13,7 +13,7 @@ import 'package:skinai_bangladesh/core/theme/app_theme.dart';
 import 'package:skinai_bangladesh/core/widgets/district_picker_field.dart';
 import 'package:skinai_bangladesh/features/screening/application/screening_controller.dart';
 import 'package:skinai_bangladesh/features/screening/domain/image_validator.dart';
-import 'package:skinai_bangladesh/features/screening/presentation/speech_helper.dart';
+import 'package:skinai_bangladesh/core/services/speech/speech_helper.dart';
 
 /// 3-Step Scan & Screening Wizard matching the SkinAI Bangladesh website:
 ///   Step 1: Voice Input (Optional)
