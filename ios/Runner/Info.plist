@@ -8,10 +8,6 @@
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
 	<string>SkinAI Bangladesh</string>
-	<key>NSCameraUsageDescription</key>
-	<string>SkinAI Bangladesh uses your camera to capture a photo of the skin area for preliminary AI screening.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>SkinAI Bangladesh accesses your photo library so you can select a skin photo for preliminary AI screening.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -30,6 +26,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>SkinAI Bangladesh uses your camera to capture a photo of the skin area for preliminary AI screening.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>SkinAI Bangladesh accesses your photo library so you can select a skin photo for preliminary AI screening.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

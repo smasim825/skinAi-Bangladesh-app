@@ -215,51 +215,56 @@ def get_case_status(case_id: str) -> JSONResponse:
     return JSONResponse(out)
 
 
-def _resolve_onnx_path() -> str | None:
+def _resolve_offline_model_path(platform: str = "ios") -> tuple[str | None, str]:
+    ext = "mlmodel" if platform == "ios" else "onnx"
+    filename = f"bd_skinnet.{ext}"
+    env_key = "SKINAI_COREML_PATH" if platform == "ios" else "SKINAI_ONNX_PATH"
     candidates = [
-        os.environ.get("SKINAI_ONNX_PATH", ""),
-        os.path.join(os.path.dirname(os.path.dirname(__file__)), "model", "checkpoints", "bd_skinnet.onnx"),
+        os.environ.get(env_key, ""),
+        os.path.join(os.path.dirname(os.path.dirname(__file__)), "model", "checkpoints", filename),
     ]
     for path in candidates:
         if path and os.path.isfile(path):
-            return path
-    return None
+            return path, filename
+    return None, filename
 
 
 @app.get("/api/offline-model/meta")
-def offline_model_meta() -> JSONResponse:
+def offline_model_meta(platform: str = "ios") -> JSONResponse:
     """Metadata for optional in-app offline AI model download."""
     from model.disease_labels import CLASS_NAMES
 
-    onnx_path = _resolve_onnx_path()
-    if onnx_path is None:
+    model_path, filename = _resolve_offline_model_path(platform)
+    if model_path is None:
         return JSONResponse({
             "available": False,
             "size_bytes": 0,
             "version": "1.0",
+            "filename": filename,
             "labels": CLASS_NAMES,
         })
     return JSONResponse({
         "available": True,
-        "size_bytes": os.path.getsize(onnx_path),
+        "size_bytes": os.path.getsize(model_path),
         "version": "1.0",
+        "filename": filename,
         "labels": CLASS_NAMES,
     })
 
 
 @app.get("/api/offline-model")
-def download_offline_model() -> Response:
-    """Stream exported bd_skinnet.onnx for optional offline mobile screening."""
-    onnx_path = _resolve_onnx_path()
-    if onnx_path is None:
+def download_offline_model(platform: str = "ios") -> Response:
+    """Stream exported offline model for optional on-device mobile screening."""
+    model_path, filename = _resolve_offline_model_path(platform)
+    if model_path is None:
         return JSONResponse(
             {"error": "offline_model_not_ready"},
             status_code=404,
         )
     return FileResponse(
-        onnx_path,
+        model_path,
         media_type="application/octet-stream",
-        filename="bd_skinnet.onnx",
+        filename=filename,
     )
 
 

@@ -76,7 +76,10 @@ class OfflineModelNotifier extends StateNotifier<OfflineModelState> {
   }
 
   static const _modeKey = 'skinai_screening_mode';
-  static const _modelFileName = 'bd_skinnet.onnx';
+  static String get _platformParam =>
+      (!kIsWeb && Platform.isIOS) ? 'ios' : 'android';
+  static String get _modelFileName =>
+      (!kIsWeb && Platform.isIOS) ? 'bd_skinnet.mlmodel' : 'bd_skinnet.onnx';
 
   final Ref _ref;
   CancelToken? _downloadCancelToken;
@@ -144,6 +147,7 @@ class OfflineModelNotifier extends StateNotifier<OfflineModelState> {
 
       final metaResp = await dio.get<Map<String, dynamic>>(
         ApiEndpoints.offlineModelMeta,
+        queryParameters: {'platform': _platformParam},
         cancelToken: _downloadCancelToken,
       );
       final available = metaResp.data?['available'] == true;
@@ -165,6 +169,7 @@ class OfflineModelNotifier extends StateNotifier<OfflineModelState> {
       await dio.download(
         ApiEndpoints.offlineModel,
         tempFile.path,
+        queryParameters: {'platform': _platformParam},
         cancelToken: _downloadCancelToken,
         options: Options(receiveTimeout: const Duration(minutes: 5)),
         onReceiveProgress: (received, total) {

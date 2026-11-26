@@ -30,10 +30,12 @@ image = (
         "numpy==2.2.6",
         "fpdf2>=2.7.6",
         "uharfbuzz>=0.30.0",
+        "coremltools>=8.0",
     )
     .add_local_dir(
         str(BACKEND_DIR),
         remote_path="/app",
+        copy=True,
         ignore=[
             "**/__pycache__",
             "**/*.pyc",
@@ -45,6 +47,9 @@ image = (
             "results",
             "docs",
         ],
+    )
+    .run_commands(
+        "cd /app && python -c \"from huggingface_hub import hf_hub_download; from model.export_coreml import export_coreml; ckpt = hf_hub_download(repo_id='rafilovestosuffer/bd-skinnet', filename='bd_skinnet_int8.pth'); export_coreml(ckpt, '/app/model/checkpoints/bd_skinnet.mlmodel')\"",
     )
 )
 
