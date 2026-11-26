@@ -320,7 +320,7 @@ class HomeScreen extends ConsumerWidget {
                   icon: Icons.cloud_off_outlined,
                   title:
                       S.pick(lang, en: 'Offline Support', bn: 'অফলাইন সহায়তা'),
-                  onTap: () => context.push('/how-it-works'),
+                  onTap: () => context.push('/profile'),
                 ),
               ],
             ),
