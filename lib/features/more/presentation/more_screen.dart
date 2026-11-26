@@ -279,7 +279,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
               style: TextStyle(fontSize: 12),
             ),
             trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => context.go('/hospitals'),
+            onTap: () => context.push('/hospitals'),
           ),
         ),
       ],
