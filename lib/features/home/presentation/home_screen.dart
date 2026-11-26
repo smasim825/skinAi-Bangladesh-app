@@ -345,7 +345,7 @@ class HomeScreen extends ConsumerWidget {
                 TextButton(
                   onPressed: () => context.push('/health-info'),
                   child: Text(
-                    S.pick(lang, en: 'Swipe >', bn: 'সব দেখুন >'),
+                    S.pick(lang, en: 'View All >', bn: 'সব দেখুন >'),
                     style: const TextStyle(
                       color: AppTheme.primaryTeal,
                       fontWeight: FontWeight.w600,
