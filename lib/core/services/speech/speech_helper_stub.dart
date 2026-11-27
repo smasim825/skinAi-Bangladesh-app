@@ -1,11 +1,19 @@
 import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
+import 'package:skinai_bangladesh/core/constants/api_endpoints.dart';
+import 'package:skinai_bangladesh/core/network/dio_client.dart';
 
 class WebSpeechRecognizer {
   static const _channel = MethodChannel('com.skinaibangladesh/speech');
 
   bool get isSupported => Platform.isIOS;
+
+  String _activeLangCode = 'bn-BD';
+  void Function(String transcript)? _onResult;
+  void Function(String error)? _onError;
+  void Function()? _onEnd;
 
   void start({
     required String languageCode,
@@ -18,34 +26,48 @@ class WebSpeechRecognizer {
       return;
     }
 
-    _channel.setMethodCallHandler((call) async {
-      switch (call.method) {
-        case 'onSpeechResult':
-          final text = (call.arguments as Map?)?['transcript']?.toString() ?? '';
-          if (text.isNotEmpty) {
-            onResult(text);
-          }
-          break;
-        case 'onSpeechError':
-          final err = (call.arguments as Map?)?['error']?.toString() ?? 'speech_error';
-          onError(err);
-          break;
-        case 'onSpeechEnd':
-          onEnd();
-          break;
-      }
-    });
+    _activeLangCode = languageCode;
+    _onResult = onResult;
+    _onError = onError;
+    _onEnd = onEnd;
 
-    _channel.invokeMethod('startSpeech', {'languageCode': languageCode}).catchError(
-      (Object e) {
-        onError(e.toString());
-        return null;
-      },
-    );
+    _channel.invokeMethod('startAudioRecord').catchError((Object e) {
+      _onError?.call(e.toString());
+      _onEnd?.call();
+      return null;
+    });
   }
 
-  void stop() {
+  Future<void> stop() async {
     if (!Platform.isIOS) return;
-    _channel.invokeMethod('stopSpeech').catchError((_) => null);
+    try {
+      final bytes = await _channel.invokeMethod<Uint8List>('stopAudioRecord');
+      if (bytes == null || bytes.isEmpty) {
+        _onEnd?.call();
+        return;
+      }
+
+      final dio = createDioClient();
+      final formData = FormData.fromMap({
+        'language': _activeLangCode,
+        'audio': MultipartFile.fromBytes(
+          bytes,
+          filename: 'voice.m4a',
+        ),
+      });
+
+      final resp = await dio.post<Map<String, dynamic>>(
+        ApiEndpoints.transcribe,
+        data: formData,
+      );
+      final text = resp.data?['text']?.toString().trim() ?? '';
+      if (text.isNotEmpty) {
+        _onResult?.call(text);
+      }
+    } catch (e) {
+      _onError?.call(e.toString());
+    } finally {
+      _onEnd?.call();
+    }
   }
 }

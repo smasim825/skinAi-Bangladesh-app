@@ -81,6 +81,7 @@ def root() -> JSONResponse:
             "POST /api/cases",
             "GET  /api/cases/{case_id}",
             "POST /api/chat",
+            "POST /api/transcribe",
             "GET  /api/offline-model/meta",
             "GET  /api/offline-model",
         ],
@@ -428,3 +429,49 @@ async def chat_endpoint(request: Request) -> JSONResponse:
         "answer": _grounded_chat_answer(question, lang),
         "source": "grounded_kb",
     })
+
+
+@app.post("/api/transcribe")
+async def transcribe_endpoint(
+    audio: UploadFile = File(...),
+    language: str = Form(default="bn"),
+) -> JSONResponse:
+    """Transcribe Bengali or English voice audio using Groq Whisper."""
+    api_key = os.environ.get("GROQ_API_KEY", "").strip()
+    if not api_key:
+        return JSONResponse({"error": "groq_not_configured"}, status_code=503)
+
+    audio_bytes = await audio.read(10 * 1024 * 1024 + 1)
+    if not audio_bytes:
+        return JSONResponse({"error": "empty_audio"}, status_code=400)
+    if len(audio_bytes) > 10 * 1024 * 1024:
+        return JSONResponse({"error": "audio_too_large"}, status_code=413)
+
+    lang_short = "bn" if language.lower().startswith("bn") else "en"
+
+    import httpx
+
+    try:
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            resp = await client.post(
+                "https://api.groq.com/openai/v1/audio/transcriptions",
+                headers={"Authorization": f"Bearer {api_key}"},
+                data={
+                    "model": "whisper-large-v3",
+                    "language": lang_short,
+                    "response_format": "json",
+                },
+                files={
+                    "file": (
+                        audio.filename or "voice.m4a",
+                        audio_bytes,
+                        audio.content_type or "audio/mp4",
+                    )
+                },
+            )
+            resp.raise_for_status()
+            text = (resp.json().get("text") or "").strip()
+            return JSONResponse({"text": text, "language": lang_short})
+    except Exception as exc:
+        logger.warning("Groq transcription failed: %s", exc)
+        return JSONResponse({"error": "transcription_failed"}, status_code=502)

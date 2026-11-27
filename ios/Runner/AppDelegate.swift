@@ -17,6 +17,8 @@ import UIKit
   private var recognitionRequest: SFSpeechAudioBufferRecognitionRequest?
   private var recognitionTask: SFSpeechRecognitionTask?
   private let audioEngine = AVAudioEngine()
+  private var audioRecorder: AVAudioRecorder?
+  private var recordedAudioUrl: URL?
 
   override func application(
     _ application: UIApplication,
@@ -39,7 +41,11 @@ import UIKit
     )
     self.speechChannel = speech
     speech.setMethodCallHandler { [weak self] call, result in
-      if call.method == "startSpeech" {
+      if call.method == "startAudioRecord" {
+        self?.startAudioRecording(result: result)
+      } else if call.method == "stopAudioRecord" {
+        self?.stopAudioRecording(result: result)
+      } else if call.method == "startSpeech" {
         let langCode = (call.arguments as? [String: Any])?["languageCode"] as? String ?? "bn-BD"
         self?.startNativeSpeech(languageCode: langCode)
         result(true)
@@ -327,5 +333,78 @@ import UIKit
     if notifyEnd {
       speechChannel?.invokeMethod("onSpeechEnd", arguments: nil)
     }
+  }
+
+  // MARK: - iOS Audio Recording for Groq Whisper
+
+  private func startAudioRecording(result: @escaping FlutterResult) {
+    let handlePermission: (Bool) -> Void = { [weak self] granted in
+      DispatchQueue.main.async {
+        guard let self = self else { return }
+        guard granted else {
+          result(
+            FlutterError(
+              code: "MIC_DENIED",
+              message: "Microphone permission denied.",
+              details: nil
+            )
+          )
+          return
+        }
+
+        do {
+          let session = AVAudioSession.sharedInstance()
+          try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
+          try session.setActive(true)
+
+          let fileUrl = FileManager.default.temporaryDirectory
+            .appendingPathComponent("skinai_voice.m4a")
+          if FileManager.default.fileExists(atPath: fileUrl.path) {
+            try? FileManager.default.removeItem(at: fileUrl)
+          }
+
+          let settings: [String: Any] = [
+            AVFormatIDKey: Int(kAudioFormatMPEG4AAC),
+            AVSampleRateKey: 16000,
+            AVNumberOfChannelsKey: 1,
+            AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue,
+          ]
+
+          let recorder = try AVAudioRecorder(url: fileUrl, settings: settings)
+          recorder.record()
+          self.audioRecorder = recorder
+          self.recordedAudioUrl = fileUrl
+          result(true)
+        } catch {
+          result(
+            FlutterError(
+              code: "RECORD_ERROR",
+              message: error.localizedDescription,
+              details: nil
+            )
+          )
+        }
+      }
+    }
+
+    if #available(iOS 17.0, *) {
+      AVAudioApplication.requestRecordPermission(completionHandler: handlePermission)
+    } else {
+      AVAudioSession.sharedInstance().requestRecordPermission(handlePermission)
+    }
+  }
+
+  private func stopAudioRecording(result: @escaping FlutterResult) {
+    audioRecorder?.stop()
+    audioRecorder = nil
+    try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+
+    guard let url = recordedAudioUrl, let data = try? Data(contentsOf: url) else {
+      result(nil)
+      return
+    }
+    try? FileManager.default.removeItem(at: url)
+    recordedAudioUrl = nil
+    result(FlutterStandardTypedData(bytes: data))
   }
 }
