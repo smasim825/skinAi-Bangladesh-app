@@ -57,9 +57,13 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
 
   static const LatLng _bdCenter = LatLng(23.72, 90.35);
   static const double _bdDefaultZoom = 5.75;
+  static final LatLngBounds _bdFitBounds = LatLngBounds(
+    const LatLng(20.65, 88.00),
+    const LatLng(26.65, 92.70),
+  );
   static final LatLngBounds _bdBounds = LatLngBounds(
-    const LatLng(20.30, 87.60),
-    const LatLng(26.90, 93.10),
+    const LatLng(19.50, 86.50),
+    const LatLng(27.50, 94.00),
   );
 
   static const Map<String, Map<String, _BurdenLevel>> _prevalenceByDisease = {
@@ -249,7 +253,12 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
 
   void _resetMap() {
     setState(() => _focusedDivision = null);
-    _mapController.move(_bdCenter, _bdDefaultZoom);
+    _mapController.fitCamera(
+      CameraFit.bounds(
+        bounds: _bdFitBounds,
+        padding: const EdgeInsets.all(14),
+      ),
+    );
   }
 
   Color _colorForLevel(_BurdenLevel level) {
@@ -373,9 +382,9 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                       ),
                       TextButton.icon(
                         onPressed: _resetMap,
-                        icon: const Icon(Icons.home_outlined, size: 16),
+                        icon: const Icon(Icons.zoom_out_map_rounded, size: 16),
                         label: const Text(
-                          'Full BD',
+                          'Full Map',
                           style: TextStyle(fontSize: 12),
                         ),
                       ),
@@ -392,7 +401,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                         options: MapOptions(
                           initialCenter: _bdCenter,
                           initialZoom: _bdDefaultZoom,
-                          minZoom: 5.5,
+                          minZoom: 4.5,
                           maxZoom: 11.0,
                           backgroundColor: const Color(0xFFF6F7F5),
                           cameraConstraint: CameraConstraint.contain(
