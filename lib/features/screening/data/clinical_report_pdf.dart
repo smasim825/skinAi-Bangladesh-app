@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:skinai_bangladesh/core/constants/condition_info.dart';
+import 'package:skinai_bangladesh/features/screening/application/screening_controller.dart';
 import 'package:skinai_bangladesh/features/screening/domain/screening_models.dart';
 
 /// Generates a doctor-ready Clinical Screening & Referral PDF report
@@ -12,8 +13,20 @@ import 'package:skinai_bangladesh/features/screening/domain/screening_models.dar
 class ClinicalReportPdfGenerator {
   const ClinicalReportPdfGenerator._();
 
+  static String _asciiSafe(String raw) {
+    return raw
+        .replaceAll('\u2192', '->')
+        .replaceAll('\u2014', '-')
+        .replaceAll('\u2013', '-')
+        .replaceAll('\u2022', '-')
+        .replaceAll(RegExp(r'[^\x20-\x7E\n]'), '')
+        .replaceAll(RegExp(r'\s{2,}'), ' ')
+        .trim();
+  }
+
   static Future<Uint8List> generate({
     required ScreeningResult result,
+    PatientIntakeInfo? patientInfo,
     Uint8List? imageBytes,
   }) async {
     final doc = pw.Document(
@@ -137,7 +150,48 @@ class ClinicalReportPdfGenerator {
                         ),
                       ),
                       pw.SizedBox(height: 6),
+                      if (patientInfo != null && patientInfo.name.isNotEmpty)
+                        _kvRow('Patient Name:', _asciiSafe(patientInfo.name)),
+                      if (patientInfo != null && patientInfo.age.isNotEmpty)
+                        _kvRow('Age:', _asciiSafe(patientInfo.age)),
                       _kvRow('District / Location:', result.district),
+                      if (patientInfo != null &&
+                          patientInfo.chiefComplaint.isNotEmpty)
+                        _kvRow(
+                          'Chief Complaint:',
+                          _asciiSafe(patientInfo.chiefComplaint),
+                        ),
+                      if (patientInfo != null &&
+                          patientInfo.symptoms.isNotEmpty)
+                        _kvRow('Symptoms:', _asciiSafe(patientInfo.symptoms)),
+                      if (patientInfo != null &&
+                          patientInfo.affectedArea.isNotEmpty)
+                        _kvRow(
+                          'Affected Area:',
+                          _asciiSafe(patientInfo.affectedArea),
+                        ),
+                      if (patientInfo != null &&
+                          patientInfo.progression.isNotEmpty)
+                        _kvRow(
+                          'Spread / Progression:',
+                          _asciiSafe(patientInfo.progression),
+                        ),
+                      if (patientInfo != null &&
+                          patientInfo.duration.isNotEmpty)
+                        _kvRow('Duration:', _asciiSafe(patientInfo.duration)),
+                      if (patientInfo != null &&
+                          patientInfo.previousTreatment.isNotEmpty)
+                        _kvRow(
+                          'Previous Treatment:',
+                          _asciiSafe(patientInfo.previousTreatment),
+                        ),
+                      if (patientInfo != null &&
+                          patientInfo.voiceNote.isNotEmpty &&
+                          _asciiSafe(patientInfo.voiceNote).isNotEmpty)
+                        _kvRow(
+                          'Patient Description:',
+                          _asciiSafe(patientInfo.voiceNote),
+                        ),
                       _kvRow(
                         'Reported Warning Signs:',
                         result.redFlags.isEmpty
@@ -276,7 +330,7 @@ class ClinicalReportPdfGenerator {
                     (r) => pw.Padding(
                       padding: const pw.EdgeInsets.only(bottom: 4),
                       child: pw.Text(
-                        '- ${r.en}',
+                        '- ${_asciiSafe(r.en)}',
                         style: const pw.TextStyle(fontSize: 10),
                       ),
                     ),

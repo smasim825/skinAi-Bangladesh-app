@@ -34,6 +34,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
 
   Future<void> _downloadClinicalPdf(
     ScreeningResult result,
+    PatientIntakeInfo patientInfo,
     Uint8List? imageBytes,
   ) async {
     if (_generatingPdf) return;
@@ -59,6 +60,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
 
       final pdfBytes = await ClinicalReportPdfGenerator.generate(
         result: result,
+        patientInfo: patientInfo,
         imageBytes: imageBytes,
       );
       final dir = await getApplicationDocumentsDirectory();
@@ -842,10 +844,14 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
           ElevatedButton.icon(
             onPressed: _generatingPdf
                 ? null
-                : () => _downloadClinicalPdf(
+                : () {
+                    final s = ref.read(screeningControllerProvider);
+                    _downloadClinicalPdf(
                       result,
-                      ref.read(screeningControllerProvider).selectedImageBytes,
-                    ),
+                      s.patientInfo,
+                      s.selectedImageBytes,
+                    );
+                  },
             icon: _generatingPdf
                 ? const SizedBox(
                     width: 18,

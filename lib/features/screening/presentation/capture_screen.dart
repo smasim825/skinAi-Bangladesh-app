@@ -311,6 +311,19 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
 
   Future<void> _submit() async {
     final controller = ref.read(screeningControllerProvider.notifier);
+    controller.setPatientInfo(
+      PatientIntakeInfo(
+        name: _nameController.text.trim(),
+        age: _ageController.text.trim(),
+        chiefComplaint: _complaintController.text.trim(),
+        symptoms: _symptomsController.text.trim(),
+        affectedArea: _areaController.text.trim(),
+        progression: _progressionController.text.trim(),
+        duration: _durationController.text.trim(),
+        previousTreatment: _treatmentController.text.trim(),
+        voiceNote: _historyTextController.text.trim(),
+      ),
+    );
     context.push('/screen/processing');
     final ok = await controller.submit();
     if (!mounted) return;

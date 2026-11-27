@@ -18,6 +18,30 @@ enum ScreeningPhase {
   error,
 }
 
+class PatientIntakeInfo {
+  const PatientIntakeInfo({
+    this.name = '',
+    this.age = '',
+    this.chiefComplaint = '',
+    this.symptoms = '',
+    this.affectedArea = '',
+    this.progression = '',
+    this.duration = '',
+    this.previousTreatment = '',
+    this.voiceNote = '',
+  });
+
+  final String name;
+  final String age;
+  final String chiefComplaint;
+  final String symptoms;
+  final String affectedArea;
+  final String progression;
+  final String duration;
+  final String previousTreatment;
+  final String voiceNote;
+}
+
 class ScreeningState {
   const ScreeningState({
     this.phase = ScreeningPhase.idle,
@@ -27,6 +51,7 @@ class ScreeningState {
     this.redFlags = const [],
     this.district = 'Dhaka',
     this.consentForDoctorReview = false,
+    this.patientInfo = const PatientIntakeInfo(),
     this.result,
     this.error,
   });
@@ -38,6 +63,7 @@ class ScreeningState {
   final List<String> redFlags;
   final String district;
   final bool consentForDoctorReview;
+  final PatientIntakeInfo patientInfo;
   final ScreeningResult? result;
   final ApiException? error;
 
@@ -53,6 +79,7 @@ class ScreeningState {
     List<String>? redFlags,
     String? district,
     bool? consentForDoctorReview,
+    PatientIntakeInfo? patientInfo,
     ScreeningResult? result,
     bool clearResult = false,
     ApiException? error,
@@ -69,6 +96,7 @@ class ScreeningState {
       district: district ?? this.district,
       consentForDoctorReview:
           consentForDoctorReview ?? this.consentForDoctorReview,
+      patientInfo: patientInfo ?? this.patientInfo,
       result: clearResult ? null : (result ?? this.result),
       error: clearError ? null : (error ?? this.error),
     );
@@ -121,6 +149,10 @@ class ScreeningController extends StateNotifier<ScreeningState> {
 
   void setConsentForDoctorReview(bool value) {
     state = state.copyWith(consentForDoctorReview: value);
+  }
+
+  void setPatientInfo(PatientIntakeInfo info) {
+    state = state.copyWith(patientInfo: info);
   }
 
   Future<bool> submit() async {
