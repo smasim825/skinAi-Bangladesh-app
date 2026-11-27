@@ -45,6 +45,13 @@ import UIKit
         self?.startAudioRecording(result: result)
       } else if call.method == "stopAudioRecord" {
         self?.stopAudioRecording(result: result)
+      } else if call.method == "openAppSettings" {
+        DispatchQueue.main.async {
+          if let url = URL(string: UIApplication.openSettingsURLString) {
+            UIApplication.shared.open(url)
+          }
+          result(true)
+        }
       } else if call.method == "startSpeech" {
         let langCode = (call.arguments as? [String: Any])?["languageCode"] as? String ?? "bn-BD"
         self?.startNativeSpeech(languageCode: langCode)

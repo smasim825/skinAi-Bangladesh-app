@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -175,6 +176,36 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
       if (picked == null || !mounted) return;
       final rawBytes = await picked.readAsBytes();
       await _processAndSetBytes(rawBytes, picked.path, picked.name);
+    } on PlatformException catch (e) {
+      if (!mounted) return;
+      final lang = ref.read(languageProvider);
+      final isDenied = e.code.contains('access_denied') ||
+          e.code.contains('permission') ||
+          (e.message?.toLowerCase().contains('denied') ?? false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            S.pick(
+              lang,
+              en: isDenied
+                  ? 'Camera permission is turned off. Enable Camera in iPhone Settings.'
+                  : 'Camera is unavailable on this device. Try selecting from Gallery.',
+              bn: isDenied
+                  ? 'ক্যামেরার অনুমতি বন্ধ আছে। iPhone সেটিংস থেকে ক্যামেরা চালু করুন।'
+                  : 'এই ডিভাইসে ক্যামেরা ব্যবহার করা যাচ্ছে না। গ্যালারি থেকে ছবি নির্বাচন করুন।',
+            ),
+          ),
+          action: (!kIsWeb && Platform.isIOS && isDenied)
+              ? SnackBarAction(
+                  label: S.pick(lang, en: 'Settings', bn: 'সেটিংস'),
+                  onPressed: () {
+                    const MethodChannel('com.skinaibangladesh/speech')
+                        .invokeMethod('openAppSettings');
+                  },
+                )
+              : null,
+        ),
+      );
     } catch (_) {
       if (!mounted) return;
       _showSnack(
