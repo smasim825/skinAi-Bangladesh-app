@@ -737,17 +737,17 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                   children: [
                     Expanded(
                       child: _FormFieldBox(
-                        label: 'PATIENT NAME *',
+                        label: S.pick(lang, en: 'PATIENT NAME *', bn: 'রোগীর নাম *'),
                         controller: _nameController,
-                        hint: 'e.g. Rahim',
+                        hint: S.pick(lang, en: 'e.g. Rahim', bn: 'যেমন: রহিম'),
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: _FormFieldBox(
-                        label: 'PATIENT AGE *',
+                        label: S.pick(lang, en: 'PATIENT AGE *', bn: 'রোগীর বয়স *'),
                         controller: _ageController,
-                        hint: 'e.g. 35',
+                        hint: S.pick(lang, en: 'e.g. 35', bn: 'যেমন: ৩৫'),
                         keyboardType: TextInputType.number,
                       ),
                     ),
@@ -758,17 +758,17 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                   children: [
                     Expanded(
                       child: _FormFieldBox(
-                        label: 'CHIEF COMPLAINT *',
+                        label: S.pick(lang, en: 'CHIEF COMPLAINT *', bn: 'মূল সমস্যা *'),
                         controller: _complaintController,
-                        hint: 'e.g. Itching rash',
+                        hint: S.pick(lang, en: 'e.g. Itching rash', bn: 'যেমন: চুলকানি ও দাগ'),
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: _FormFieldBox(
-                        label: 'SYMPTOMS *',
+                        label: S.pick(lang, en: 'SYMPTOMS *', bn: 'লক্ষণসমূহ *'),
                         controller: _symptomsController,
-                        hint: 'e.g. itching, redness',
+                        hint: S.pick(lang, en: 'e.g. itching, redness', bn: 'যেমন: চুলকানি, লালচে ভাব'),
                       ),
                     ),
                   ],
@@ -778,17 +778,17 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                   children: [
                     Expanded(
                       child: _FormFieldBox(
-                        label: 'AFFECTED AREA',
+                        label: S.pick(lang, en: 'AFFECTED AREA', bn: 'আক্রান্ত স্থান'),
                         controller: _areaController,
-                        hint: 'e.g. Arm, abdomen',
+                        hint: S.pick(lang, en: 'e.g. Arm, abdomen', bn: 'যেমন: হাত, পেট'),
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: _FormFieldBox(
-                        label: 'PROGRESSION',
+                        label: S.pick(lang, en: 'PROGRESSION', bn: 'অবস্থার পরিবর্তন'),
                         controller: _progressionController,
-                        hint: 'e.g. spreading',
+                        hint: S.pick(lang, en: 'e.g. spreading', bn: 'যেমন: ছড়িয়ে পড়ছে'),
                       ),
                     ),
                   ],
@@ -798,17 +798,17 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                   children: [
                     Expanded(
                       child: _FormFieldBox(
-                        label: 'DURATION *',
+                        label: S.pick(lang, en: 'DURATION *', bn: 'সময়কাল *'),
                         controller: _durationController,
-                        hint: 'e.g. 5 days',
+                        hint: S.pick(lang, en: 'e.g. 5 days', bn: 'যেমন: ৫ দিন'),
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: _FormFieldBox(
-                        label: 'PREVIOUS TREATMENT',
+                        label: S.pick(lang, en: 'PREVIOUS TREATMENT', bn: 'পূর্ববর্তী চিকিৎসা'),
                         controller: _treatmentController,
-                        hint: 'e.g. None',
+                        hint: S.pick(lang, en: 'e.g. None', bn: 'যেমন: নেই'),
                       ),
                     ),
                   ],
