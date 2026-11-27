@@ -60,6 +60,7 @@ def health() -> JSONResponse:
     return JSONResponse({
         "status": "ok",
         "uptime_sec": int(time.time() - _BOOT_TS),
+        "groq_configured": bool(os.environ.get("GROQ_API_KEY")),
         "gemini_configured": bool(os.environ.get("GEMINI_API_KEY")),
         "model_loaded": _model_loaded(),
     })
@@ -328,6 +329,56 @@ def _grounded_chat_answer(question: str, lang: str) -> str:
     )
 
 
+async def _ask_groq(question: str, lang: str) -> str | None:
+    api_key = os.environ.get("GROQ_API_KEY", "").strip()
+    if not api_key:
+        return None
+
+    import httpx
+
+    is_bn = lang == "bn" or any("\u0980" <= ch <= "\u09ff" for ch in question)
+    reply_lang = "Bengali (বাংলা)" if is_bn else "English"
+    system_prompt = (
+        "You are SkinAI Bangladesh's helpful medical triage assistant. "
+        "Answer clearly, empathetically, and concisely (3-5 sentences) in "
+        f"{reply_lang}. Focus on preliminary skin health guidance for Bangladesh "
+        "(common conditions: Eczema, Tinea/Ringworm, Scabies, Atopic Dermatitis, "
+        "Contact Dermatitis, Seborrheic Dermatitis, Vitiligo), safe hygiene/care tips, "
+        "and when to seek care (Local Pharmacy for mild/non-urgent, Upazila Health "
+        "Complex within 48h for routine, District Hospital TODAY if fever, rapid "
+        "spreading, severe pain, pus, or bleeding). Never diagnose definitively or "
+        "prescribe controlled/steroid medications; remind the user to consult a doctor "
+        "for confirmation."
+    )
+
+    payload = {
+        "model": os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile"),
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": question},
+        ],
+        "temperature": 0.3,
+        "max_tokens": 400,
+    }
+
+    async with httpx.AsyncClient(timeout=20.0) as client:
+        resp = await client.post(
+            "https://api.groq.com/openai/v1/chat/completions",
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+            },
+            json=payload,
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        choices = data.get("choices") or []
+        if choices:
+            content = (choices[0].get("message") or {}).get("content", "")
+            return content.strip() or None
+    return None
+
+
 @app.post("/api/chat")
 async def chat_endpoint(request: Request) -> JSONResponse:
     """Bilingual grounded skin health Q&A endpoint."""
@@ -340,6 +391,14 @@ async def chat_endpoint(request: Request) -> JSONResponse:
     lang = str(payload.get("lang", "en")).strip().lower()
     if not question:
         return JSONResponse({"error": "empty_question"}, status_code=400)
+
+    if os.environ.get("GROQ_API_KEY"):
+        try:
+            ans = await _ask_groq(question, lang)
+            if ans:
+                return JSONResponse({"answer": ans, "source": "groq"})
+        except Exception as exc:
+            logger.warning("Groq chat fallback triggered: %s", exc)
 
     if os.environ.get("GEMINI_API_KEY"):
         try:
