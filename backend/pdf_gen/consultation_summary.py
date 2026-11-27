@@ -221,6 +221,15 @@ def _extract_via_gemini(transcript: str, duration: int) -> dict | None:
         ]
         if m
     ]
+    from model.groq_llm import groq_chat
+
+    groq_text = groq_chat(prompt, max_tokens=600)
+    if groq_text:
+        try:
+            return json.loads(_strip_fences(groq_text))
+        except Exception as exc:
+            logger.warning("Groq consultation summary parse failed: %s", exc)
+
     for attempt in range(3):
         model_name = models_to_try[min(attempt, len(models_to_try) - 1)]
         try:

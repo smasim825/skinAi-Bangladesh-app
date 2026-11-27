@@ -385,6 +385,16 @@ def extract_patient_history(transcript: str) -> dict:
         ]
         if m
     ]
+    from model.groq_llm import groq_chat
+
+    groq_text = groq_chat(prompt, max_tokens=400)
+    if groq_text:
+        try:
+            data = json.loads(_strip_fences(groq_text))
+            return _validate_fields(data)
+        except Exception as exc:
+            logger.warning("Groq voice extraction parse failed: %s", exc)
+
     for attempt in range(3):
         model_name = models_to_try[min(attempt, len(models_to_try) - 1)]
         try:

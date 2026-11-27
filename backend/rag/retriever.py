@@ -563,6 +563,14 @@ def answer_question(
         graph_note=graph_note,
     )
 
+    from model.groq_llm import groq_chat
+
+    groq_text = groq_chat(prompt, max_tokens=300)
+    if groq_text:
+        answer = _redact_medicine_names(groq_text, lang=lang)
+        _cache_put(_ck, answer)
+        return answer
+
     client = _get_gemini_client()
     models_to_try = list(dict.fromkeys(_GEMINI_MODELS))
     gen_config = None
