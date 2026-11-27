@@ -1,15 +1,22 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:skinai_bangladesh/core/constants/condition_info.dart';
 import 'package:skinai_bangladesh/core/localization/app_strings.dart';
 import 'package:skinai_bangladesh/core/network/api_exception.dart';
 import 'package:skinai_bangladesh/core/theme/app_theme.dart';
 import 'package:skinai_bangladesh/core/widgets/status_badge.dart';
 import 'package:skinai_bangladesh/features/screening/application/screening_controller.dart';
+import 'package:skinai_bangladesh/features/screening/data/clinical_report_pdf.dart';
 import 'package:skinai_bangladesh/features/screening/data/screening_history_store.dart';
 import 'package:skinai_bangladesh/features/screening/data/screening_repository.dart';
 import 'package:skinai_bangladesh/features/screening/domain/screening_models.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class ResultScreen extends ConsumerStatefulWidget {
   const ResultScreen({super.key, this.overrideResult});
@@ -21,7 +28,81 @@ class ResultScreen extends ConsumerStatefulWidget {
 }
 
 class _ResultScreenState extends ConsumerState<ResultScreen> {
+  static const _channel = MethodChannel('com.skinaibangladesh/offline_ai');
   bool _checkingDoctor = false;
+  bool _generatingPdf = false;
+
+  Future<void> _downloadClinicalPdf(
+    ScreeningResult result,
+    Uint8List? imageBytes,
+  ) async {
+    if (_generatingPdf) return;
+    setState(() => _generatingPdf = true);
+    final lang = ref.read(languageProvider);
+
+    try {
+      if (kIsWeb) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              S.pick(
+                lang,
+                en: 'PDF report download is available in the mobile app.',
+                bn: 'পিডিএফ রিপোর্ট ডাউনলোড মোবাইল অ্যাপে উপলব্ধ।',
+              ),
+            ),
+          ),
+        );
+        return;
+      }
+
+      final pdfBytes = await ClinicalReportPdfGenerator.generate(
+        result: result,
+        imageBytes: imageBytes,
+      );
+      final dir = await getApplicationDocumentsDirectory();
+      final safeId = result.localId.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+      final file = File('${dir.path}/SkinAI_Clinical_Report_$safeId.pdf');
+      await file.writeAsBytes(pdfBytes, flush: true);
+
+      if (Platform.isIOS) {
+        await _channel.invokeMethod('openPdf', {'filePath': file.path});
+      } else {
+        await launchUrl(
+          Uri.file(file.path),
+          mode: LaunchMode.externalApplication,
+        );
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              S.pick(
+                lang,
+                en: 'Saved clinical report PDF: ${file.path.split('/').last}',
+                bn: 'ক্লিনিক্যাল রিপোর্ট পিডিএফ সংরক্ষিত হয়েছে।',
+              ),
+            ),
+          ),
+        );
+      }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            S.pick(
+              lang,
+              en: 'Unable to generate PDF report right now.',
+              bn: 'এই মুহূর্তে পিডিএফ রিপোর্ট তৈরি করা যায়নি।',
+            ),
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _generatingPdf = false);
+    }
+  }
 
   Future<void> _refreshDoctorStatus(ScreeningResult result) async {
     if (result.caseId == null || _checkingDoctor) return;
@@ -758,6 +839,32 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
             ),
           ),
           const SizedBox(height: 16),
+          ElevatedButton.icon(
+            onPressed: _generatingPdf
+                ? null
+                : () => _downloadClinicalPdf(
+                      result,
+                      ref.read(screeningControllerProvider).selectedImageBytes,
+                    ),
+            icon: _generatingPdf
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Icon(Icons.picture_as_pdf_outlined, size: 20),
+            label: Text(
+              S.pick(
+                lang,
+                en: 'Download Doctor Report (PDF)',
+                bn: 'ডাক্তারের জন্য রিপোর্ট ডাউনলোড (PDF)',
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
           OutlinedButton(
             onPressed: () {
               ref.read(screeningControllerProvider.notifier).resetFlow();
