@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -33,18 +32,6 @@ class _VoiceInputScreenState extends ConsumerState<VoiceInputScreen>
   }
 
   void _toggleMic() {
-    if (!kIsWeb) {
-      setState(() {
-        _isListening = !_isListening;
-        _voiceError = S.pick(
-          ref.read(languageProvider),
-          en: 'Voice recognition is available in Chrome web. Use the symptom buttons on mobile.',
-          bn: 'ক্রোম ওয়েবে ভয়েস শনাক্তকরণ উপলব্ধ। মোবাইল থেকে নিচের লক্ষণ বাটনগুলো ব্যবহার করুন।',
-        );
-      });
-      return;
-    }
-
     if (_isListening) {
       _stopListening();
     } else {
@@ -57,8 +44,8 @@ class _VoiceInputScreenState extends ConsumerState<VoiceInputScreen>
       setState(() {
         _voiceError = S.pick(
           ref.read(languageProvider),
-          en: 'Speech recognition is not supported by this browser. Try Chrome.',
-          bn: 'এই ব্রাউজারে কথাবার্তা শনাক্তকরণ সমর্থিত নয়। Chrome ব্যবহার করুন।',
+          en: 'Voice recognition is not supported on this device. Use the symptom buttons below.',
+          bn: 'এই ডিভাইসে ভয়েস শনাক্তকরণ সমর্থিত নয়। নিচের লক্ষণ বাটনগুলো ব্যবহার করুন।',
         );
       });
       return;

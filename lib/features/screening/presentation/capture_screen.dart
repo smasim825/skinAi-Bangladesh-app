@@ -65,17 +65,6 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
   // --- Step 1: Voice Recognition ---
 
   void _toggleRecording() {
-    if (!kIsWeb) {
-      _showSnack(
-        S.pick(
-          ref.read(languageProvider),
-          en: 'Live mic recording is available on Chrome web. You can type symptoms below.',
-          bn: 'লাইভ মাইক রেকর্ডিং Chrome ওয়েবে উপলব্ধ। নিচে লক্ষণ লিখতে পারেন।',
-        ),
-      );
-      return;
-    }
-
     if (_isListening) {
       _speechRecognizer.stop();
       setState(() => _isListening = false);
@@ -83,13 +72,13 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
     }
 
     if (!_speechRecognizer.isSupported) {
-      setState(() {
-        _voiceError = S.pick(
+      _showSnack(
+        S.pick(
           ref.read(languageProvider),
-          en: 'Speech recognition is not supported by this browser. Try Chrome.',
-          bn: 'এই ব্রাউজারে স্পিচ রেকগনিশন সমর্থিত নয়। Chrome ব্যবহার করুন।',
-        );
-      });
+          en: 'Live mic recording is not supported on this device. You can type symptoms below.',
+          bn: 'এই ডিভাইসে লাইভ মাইক রেকর্ডিং সমর্থিত নয়। নিচে লক্ষণ লিখতে পারেন।',
+        ),
+      );
       return;
     }
 
