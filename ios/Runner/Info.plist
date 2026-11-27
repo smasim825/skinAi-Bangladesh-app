@@ -28,6 +28,10 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>SkinAI Bangladesh uses your camera to capture a photo of the skin area for preliminary AI screening.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>SkinAI Bangladesh uses your microphone so you can describe skin symptoms by voice.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>SkinAI Bangladesh converts your spoken symptoms into text for screening.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>SkinAI Bangladesh accesses your photo library so you can select a skin photo for preliminary AI screening.</string>
 	<key>UIApplicationSceneManifest</key>

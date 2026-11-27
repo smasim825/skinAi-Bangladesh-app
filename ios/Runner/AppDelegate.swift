@@ -1,6 +1,8 @@
+import AVFoundation
 import CoreML
 import Flutter
 import QuickLook
+import Speech
 import UIKit
 
 @main
@@ -9,6 +11,12 @@ import UIKit
   private var cachedSourcePath: String?
   private var cachedModel: MLModel?
   private var previewPdfUrl: URL?
+
+  private var speechChannel: FlutterMethodChannel?
+  private var speechRecognizer: SFSpeechRecognizer?
+  private var recognitionRequest: SFSpeechAudioBufferRecognitionRequest?
+  private var recognitionTask: SFSpeechRecognitionTask?
+  private let audioEngine = AVAudioEngine()
 
   override func application(
     _ application: UIApplication,
@@ -24,6 +32,24 @@ import UIKit
       name: "com.skinaibangladesh/offline_ai",
       binaryMessenger: engineBridge.applicationRegistrar.messenger()
     )
+
+    let speech = FlutterMethodChannel(
+      name: "com.skinaibangladesh/speech",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    self.speechChannel = speech
+    speech.setMethodCallHandler { [weak self] call, result in
+      if call.method == "startSpeech" {
+        let langCode = (call.arguments as? [String: Any])?["languageCode"] as? String ?? "bn-BD"
+        self?.startNativeSpeech(languageCode: langCode)
+        result(true)
+      } else if call.method == "stopSpeech" {
+        self?.stopNativeSpeech(notifyEnd: true)
+        result(true)
+      } else {
+        result(FlutterMethodNotImplemented)
+      }
+    }
 
     channel.setMethodCallHandler { [weak self] call, result in
       if call.method == "openPdf" {
@@ -195,5 +221,111 @@ import UIKit
     previewItemAt index: Int
   ) -> QLPreviewItem {
     return previewPdfUrl! as NSURL
+  }
+
+  // MARK: - Native iOS Speech Recognition
+
+  private func startNativeSpeech(languageCode: String) {
+    SFSpeechRecognizer.requestAuthorization { [weak self] authStatus in
+      DispatchQueue.main.async {
+        guard let self = self else { return }
+        guard authStatus == .authorized else {
+          self.speechChannel?.invokeMethod("onSpeechError", arguments: ["error": "speech_permission_denied"])
+          return
+        }
+
+        let handleMicPermission: (Bool) -> Void = { granted in
+          DispatchQueue.main.async {
+            guard granted else {
+              self.speechChannel?.invokeMethod("onSpeechError", arguments: ["error": "mic_permission_denied"])
+              return
+            }
+            self.beginRecognitionSession(languageCode: languageCode)
+          }
+        }
+
+        if #available(iOS 17.0, *) {
+          AVAudioApplication.requestRecordPermission(completionHandler: handleMicPermission)
+        } else {
+          AVAudioSession.sharedInstance().requestRecordPermission(handleMicPermission)
+        }
+      }
+    }
+  }
+
+  private func beginRecognitionSession(languageCode: String) {
+    stopNativeSpeech(notifyEnd: false)
+
+    let preferred = SFSpeechRecognizer(locale: Locale(identifier: languageCode))
+    let fallbackBn = SFSpeechRecognizer(locale: Locale(identifier: "bn-IN"))
+    let fallbackEn = SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
+
+    let recognizer = (preferred?.isAvailable == true ? preferred : nil)
+      ?? (fallbackBn?.isAvailable == true ? fallbackBn : nil)
+      ?? fallbackEn
+
+    guard let recognizer = recognizer, recognizer.isAvailable else {
+      speechChannel?.invokeMethod("onSpeechError", arguments: ["error": "recognizer_unavailable"])
+      return
+    }
+    speechRecognizer = recognizer
+
+    do {
+      let audioSession = AVAudioSession.sharedInstance()
+      try audioSession.setCategory(.record, mode: .measurement, options: .duckOthers)
+      try audioSession.setActive(true, options: .notifyOthersOnDeactivation)
+
+      let request = SFSpeechAudioBufferRecognitionRequest()
+      request.shouldReportPartialResults = true
+      recognitionRequest = request
+
+      let inputNode = audioEngine.inputNode
+      let recordingFormat = inputNode.outputFormat(forBus: 0)
+      inputNode.removeTap(onBus: 0)
+      inputNode.installTap(onBus: 0, bufferSize: 1024, format: recordingFormat) { buffer, _ in
+        request.append(buffer)
+      }
+
+      audioEngine.prepare()
+      try audioEngine.start()
+
+      recognitionTask = recognizer.recognitionTask(with: request) { [weak self] result, error in
+        guard let self = self else { return }
+        if let result = result {
+          let text = result.bestTranscription.formattedString
+          DispatchQueue.main.async {
+            self.speechChannel?.invokeMethod("onSpeechResult", arguments: ["transcript": text])
+          }
+          if result.isFinal {
+            DispatchQueue.main.async {
+              self.stopNativeSpeech(notifyEnd: true)
+            }
+          }
+        } else if let error = error {
+          DispatchQueue.main.async {
+            self.speechChannel?.invokeMethod("onSpeechError", arguments: ["error": error.localizedDescription])
+            self.stopNativeSpeech(notifyEnd: true)
+          }
+        }
+      }
+    } catch {
+      speechChannel?.invokeMethod("onSpeechError", arguments: ["error": error.localizedDescription])
+      stopNativeSpeech(notifyEnd: true)
+    }
+  }
+
+  private func stopNativeSpeech(notifyEnd: Bool) {
+    if audioEngine.isRunning {
+      audioEngine.stop()
+      audioEngine.inputNode.removeTap(onBus: 0)
+    }
+    recognitionRequest?.endAudio()
+    recognitionRequest = nil
+    recognitionTask?.cancel()
+    recognitionTask = nil
+    try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    if notifyEnd {
+      speechChannel?.invokeMethod("onSpeechEnd", arguments: nil)
+    }
   }
 }
