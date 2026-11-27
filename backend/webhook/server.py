@@ -119,6 +119,21 @@ def _client_ip(request: Request) -> str:
     return fwd.split(",")[0].strip() if fwd else (request.client.host if request.client else "?")
 
 
+def _laplacian_variance(img_bytes: bytes) -> float:
+    """Measure image sharpness via OpenCV Laplacian variance (<0 if unreadable)."""
+    try:
+        import cv2
+        import numpy as np
+
+        arr = np.frombuffer(img_bytes, dtype=np.uint8)
+        gray = cv2.imdecode(arr, cv2.IMREAD_GRAYSCALE)
+        if gray is None:
+            return -1.0
+        return float(cv2.Laplacian(gray, cv2.CV_64F).var())
+    except Exception:
+        return -1.0
+
+
 @app.post("/api/cases")
 async def create_case(
     request: Request,
@@ -143,7 +158,7 @@ async def create_case(
     if unknown:
         return JSONResponse({"error": "unknown_red_flag", "values": unknown}, status_code=400)
 
-    blur = router._laplacian_variance(img_bytes)
+    blur = _laplacian_variance(img_bytes)
     if blur < 0:
         return JSONResponse({"error": "unreadable_image"}, status_code=400)
     if blur < 50.0:
