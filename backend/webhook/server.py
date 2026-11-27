@@ -352,7 +352,7 @@ async def _ask_groq(question: str, lang: str) -> str | None:
     )
 
     payload = {
-        "model": os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile"),
+        "model": os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b"),
         "messages": [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": question},
