@@ -182,22 +182,23 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                                   child: Container(
                                     width: 78,
                                     height: 78,
-                                    padding: const EdgeInsets.all(12),
                                     decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(22),
+                                      borderRadius: BorderRadius.circular(20),
                                       boxShadow: [
                                         BoxShadow(
                                           color: Colors.black
-                                              .withValues(alpha: 0.16),
+                                              .withValues(alpha: 0.18),
                                           blurRadius: 18,
                                           offset: const Offset(0, 8),
                                         ),
                                       ],
                                     ),
-                                    child: Image.asset(
-                                      'assets/images/logo_icon.png',
-                                      fit: BoxFit.contain,
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(20),
+                                      child: Image.asset(
+                                        'assets/images/app_logo.png',
+                                        fit: BoxFit.cover,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -358,6 +359,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                   child: OutlinedButton(
                     onPressed: _initApp,
                     style: OutlinedButton.styleFrom(
+                      backgroundColor: Colors.transparent,
                       foregroundColor: Colors.white,
                       side: const BorderSide(color: Colors.white),
                       minimumSize: const Size.fromHeight(42),

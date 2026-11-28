@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skinai_bangladesh/core/constants/condition_info.dart';
 import 'package:skinai_bangladesh/core/localization/app_strings.dart';
+import 'package:skinai_bangladesh/core/services/offline/offline_model_manager.dart';
 import 'package:skinai_bangladesh/core/theme/app_theme.dart';
 import 'package:skinai_bangladesh/core/widgets/medical_disclaimer_banner.dart';
+import 'package:skinai_bangladesh/core/widgets/micro_interactions.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -16,31 +18,31 @@ class HomeScreen extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
           children: [
-            // Top Bar: Logo | বাং/EN | Profile
+            // Top Bar: Logo | বাং/EN | Offline Download
             Row(
               children: [
                 Expanded(
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Image.asset(
-                      'assets/images/logo_horizontal.png',
-                      height: 36,
+                      'assets/images/SkinAI Bangladesh Tech Logo.png',
+                      height: 44,
                       fit: BoxFit.contain,
                       errorBuilder: (_, _, _) => Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Image.asset(
-                            'assets/images/logo_icon.png',
-                            height: 32,
-                            width: 32,
+                            'assets/images/app_logo.png',
+                            height: 38,
+                            width: 38,
                           ),
                           const SizedBox(width: 8),
                           const Text(
                             'SkinAI Bangladesh',
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: 17,
                               fontWeight: FontWeight.w800,
                               color: AppTheme.textPrimary,
                             ),
@@ -55,128 +57,160 @@ class HomeScreen extends ConsumerWidget {
                   onTap: () => ref.read(languageProvider.notifier).toggle(),
                   borderRadius: BorderRadius.circular(20),
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 7,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: AppTheme.borderLight),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x0A09090B),
+                          blurRadius: 8,
+                          offset: Offset(0, 2),
+                        ),
+                      ],
                     ),
-                    child: const Text(
-                      'বাং / EN',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.textPrimary,
-                      ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.language_rounded,
+                          size: 15,
+                          color: AppTheme.primaryTeal,
+                        ),
+                        SizedBox(width: 5),
+                        Text(
+                          'বাং / EN',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.textPrimary,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
                 const SizedBox(width: 8),
-                // Profile Button
-                InkWell(
-                  onTap: () => context.push('/profile'),
-                  borderRadius: BorderRadius.circular(20),
-                  child: Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: AppTheme.surfaceAlt,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AppTheme.borderLight),
-                    ),
-                    child: const Icon(
-                      Icons.person_rounded,
-                      size: 20,
-                      color: AppTheme.textSecondary,
-                    ),
-                  ),
+                // Offline Mode & Settings Button
+                Consumer(
+                  builder: (context, ref, _) {
+                    final offline = ref.watch(offlineModelProvider);
+                    return Tooltip(
+                      message: S.pick(
+                        lang,
+                        en: 'Offline Mode & Settings',
+                        bn: 'অফলাইন মোড ও সেটিংস',
+                      ),
+                      child: InkWell(
+                        onTap: () => context.push('/profile'),
+                        borderRadius: BorderRadius.circular(20),
+                        child: AnimatedDownloadRing(
+                          isDownloading: offline.isDownloading,
+                          isDownloaded: offline.isDownloaded,
+                          progress: offline.downloadProgress,
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
 
-            // Hero Card with website hero_skin.jpg + scan reticle overlay
+            // Hero Card: Full-bleed hero_skin.jpg background + left-aligned copy & CTA (NO gradients)
             GestureDetector(
               onTap: () => context.go('/screen/capture'),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(18),
-                child: Container(
-                  height: 156,
-                  decoration: BoxDecoration(
-                    border: Border.all(color: AppTheme.borderLight),
-                    borderRadius: BorderRadius.circular(18),
-                  ),
+              child: Container(
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEDF7F2),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppTheme.borderLight),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x0C09090B),
+                      blurRadius: 18,
+                      offset: Offset(0, 6),
+                    ),
+                    BoxShadow(
+                      color: Color(0x0509090B),
+                      blurRadius: 4,
+                      offset: Offset(0, 1),
+                    ),
+                  ],
+                ),
+                child: SizedBox(
+                  height: 222,
                   child: Stack(
-                    fit: StackFit.expand,
                     children: [
-                      Image.asset(
-                        'assets/images/hero_skin.jpg',
-                        fit: BoxFit.cover,
-                        alignment: Alignment.centerRight,
-                      ),
-                      // Soft left-to-right gradient for crisp text contrast
-                      Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.centerLeft,
-                            end: Alignment.centerRight,
-                            stops: const [0.0, 0.45, 0.85, 1.0],
-                            colors: [
-                              const Color(0xFFF3F6F5),
-                              const Color(0xFFF3F6F5).withValues(alpha: 0.92),
-                              const Color(0xFFF3F6F5).withValues(alpha: 0.18),
-                              Colors.transparent,
-                            ],
-                          ),
+                      Positioned.fill(
+                        left: 16,
+                        right: -16,
+                        child: Image.asset(
+                          'assets/images/hero_skin.jpg',
+                          fit: BoxFit.cover,
+                          alignment: Alignment.centerRight,
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 16,
-                        ),
+                        padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
                         child: Row(
                           children: [
                             Expanded(
-                              flex: 6,
+                              flex: 11,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Container(
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
+                                      horizontal: 9,
                                       vertical: 3,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: Colors.white.withValues(alpha: 0.9),
+                                      color: AppTheme.softTealBg,
                                       borderRadius: BorderRadius.circular(20),
                                       border: Border.all(
                                         color: AppTheme.primaryTeal
-                                            .withValues(alpha: 0.25),
+                                            .withValues(alpha: 0.22),
                                       ),
                                     ),
-                                    child: Text(
-                                      S.pick(
-                                        lang,
-                                        en: 'AI Screening & Triage',
-                                        bn: 'এআই স্ক্রিনিং ও ট্রায়াজ',
-                                      ),
-                                      style: const TextStyle(
-                                        fontSize: 9.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppTheme.primaryTeal,
-                                      ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          S.pick(
+                                            lang,
+                                            en: 'AI Screening & Triage',
+                                            bn: 'এআই স্ক্রিনিং ও ট্রায়াজ',
+                                          ),
+                                          style: const TextStyle(
+                                            fontSize: 9,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppTheme.primaryTeal,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 3),
+                                        const Icon(
+                                          Icons.auto_awesome,
+                                          size: 10,
+                                          color: AppTheme.primaryTeal,
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                  const SizedBox(height: 6),
+                                  const SizedBox(height: 7),
                                   Text.rich(
                                     TextSpan(
                                       style: const TextStyle(
-                                        fontSize: 18.5,
+                                        fontSize: 16.5,
                                         fontWeight: FontWeight.w800,
                                         height: 1.15,
+                                        letterSpacing: -0.3,
                                         color: AppTheme.textPrimary,
                                       ),
                                       children: [
@@ -204,35 +238,63 @@ class HomeScreen extends ConsumerWidget {
                                   Text(
                                     S.pick(
                                       lang,
-                                      en: 'Early screening & guidance.',
-                                      bn: 'প্রাথমিক স্ক্রিনিং ও পরামর্শ।',
+                                      en: 'Early screening & guidance\nfor healthier skin.',
+                                      bn: 'প্রাথমিক স্ক্রিনিং ও পরামর্শ।\nসুস্থ ত্বকের জন্য।',
                                     ),
                                     style: const TextStyle(
-                                      fontSize: 11.5,
+                                      fontSize: 10.5,
                                       fontWeight: FontWeight.w500,
+                                      height: 1.3,
                                       color: AppTheme.textSecondary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  // Primary CTA inside Hero Card
+                                  SizedBox(
+                                    height: 36,
+                                    child: ElevatedButton(
+                                      onPressed: () =>
+                                          context.go('/screen/capture'),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: AppTheme.primaryTeal,
+                                        foregroundColor: Colors.white,
+                                        elevation: 0,
+                                        minimumSize: const Size(0, 36),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(20),
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            S.pick(
+                                              lang,
+                                              en: 'Start Skin Screening',
+                                              bn: 'স্ক্রিনিং শুরু করুন',
+                                            ),
+                                            style: const TextStyle(
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 5),
+                                          const Icon(
+                                            Icons.arrow_forward_rounded,
+                                            size: 15,
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                            Expanded(
-                              flex: 4,
-                              child: Center(
-                                child: Container(
-                                  width: 76,
-                                  height: 76,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(
-                                      color:
-                                          Colors.white.withValues(alpha: 0.9),
-                                      width: 1.8,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
+                            const Spacer(flex: 9),
                           ],
                         ),
                       ),
@@ -241,46 +303,62 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
 
-            // Primary CTA: Start Skin Screening -> (activates Scan tab)
-            ElevatedButton(
-              onPressed: () => context.go('/screen/capture'),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    S.pick(
-                      lang,
-                      en: 'Start Skin Screening',
-                      bn: 'স্কিন স্ক্রিনিং শুরু করুন',
-                    ),
+            // Secondary CTA: Crisp white Explore Skin Guide bar with chevron
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppTheme.borderLight),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x0A09090B),
+                    blurRadius: 12,
+                    offset: Offset(0, 4),
                   ),
-                  const SizedBox(width: 8),
-                  const Icon(Icons.arrow_forward_rounded, size: 19),
                 ],
               ),
-            ),
-            const SizedBox(height: 10),
-
-            // Secondary CTA: Explore Skin Guide
-            OutlinedButton.icon(
-              onPressed: () => context.push('/health-info'),
-              style: OutlinedButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: AppTheme.textPrimary,
-                side: const BorderSide(color: AppTheme.borderLight),
-              ),
-              icon: const Icon(
-                Icons.menu_book_rounded,
-                size: 19,
-                color: AppTheme.primaryTeal,
-              ),
-              label: Text(
-                S.pick(
-                  lang,
-                  en: 'Explore Skin Guide',
-                  bn: 'চর্মরোগ গাইড দেখুন',
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () => context.push('/health-info'),
+                  borderRadius: BorderRadius.circular(16),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.menu_book_rounded,
+                          size: 22,
+                          color: AppTheme.primaryTeal,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            S.pick(
+                              lang,
+                              en: 'Explore Skin Guide',
+                              bn: 'চর্মরোগ গাইড দেখুন',
+                            ),
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: AppTheme.textPrimary,
+                            ),
+                          ),
+                        ),
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          size: 22,
+                          color: AppTheme.textSecondary,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -291,13 +369,12 @@ class HomeScreen extends ConsumerWidget {
               crossAxisCount: 2,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
-              childAspectRatio: 1.55,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 1.5,
               children: [
                 _FeatureTile(
                   icon: Icons.mic_none_rounded,
-                  trailingIcon: Icons.graphic_eq_rounded,
                   title: S.pick(lang, en: 'Voice Input', bn: 'ভয়েস ইনপুট'),
                   onTap: () => context.push('/screen/voice'),
                 ),
@@ -324,101 +401,140 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 20),
 
             // Common Skin Conditions Horizontal Carousel
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  S.pick(
-                    lang,
-                    en: 'Common Skin Conditions',
-                    bn: 'সাধারণ চর্মরোগসমূহ',
-                  ),
-                  style: const TextStyle(
-                    fontSize: 16.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.textPrimary,
-                  ),
+                Row(
+                  children: [
+                    Container(
+                      width: 3.5,
+                      height: 18,
+                      decoration: BoxDecoration(
+                        color: AppTheme.primaryTeal,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      S.pick(
+                        lang,
+                        en: 'Common Skin Conditions',
+                        bn: 'সাধারণ চর্মরোগসমূহ',
+                      ),
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.2,
+                        color: AppTheme.textPrimary,
+                      ),
+                    ),
+                  ],
                 ),
                 TextButton(
                   onPressed: () => context.push('/health-info'),
-                  child: Text(
-                    S.pick(lang, en: 'View All >', bn: 'সব দেখুন >'),
-                    style: const TextStyle(
-                      color: AppTheme.primaryTeal,
-                      fontWeight: FontWeight.w600,
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 4,
                     ),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        S.pick(lang, en: 'View All', bn: 'সব দেখুন'),
+                        style: const TextStyle(
+                          color: AppTheme.primaryTeal,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13.5,
+                        ),
+                      ),
+                      const SizedBox(width: 3),
+                      const Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 15,
+                        color: AppTheme.primaryTeal,
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
+            const SizedBox(height: 10),
             SizedBox(
-              height: 148,
+              height: 118,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
+                clipBehavior: Clip.none,
                 itemCount: ConditionCatalog.all.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 10),
+                separatorBuilder: (_, _) => const SizedBox(width: 12),
                 itemBuilder: (context, index) {
                   final c = ConditionCatalog.all[index];
                   return InkWell(
                     onTap: () => context.push('/health-info'),
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(16),
                     child: Container(
-                      width: 138,
+                      width: 146,
                       clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: AppTheme.borderLight),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(
-                            height: 82,
-                            width: double.infinity,
-                            child: c.imageAsset != null
-                                ? Image.asset(
-                                    c.imageAsset!,
-                                    fit: BoxFit.cover,
-                                  )
-                                : Container(
-                                    color: AppTheme.softTealBg,
-                                    child: const Icon(
-                                      Icons.biotech_outlined,
-                                      size: 28,
-                                      color: AppTheme.primaryTeal,
-                                    ),
-                                  ),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x0A09090B),
+                            blurRadius: 12,
+                            offset: Offset(0, 4),
                           ),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
+                        ],
+                      ),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          c.imageAsset != null
+                              ? Image.asset(
+                                  c.imageAsset!,
+                                  fit: BoxFit.cover,
+                                )
+                              : Container(
+                                  color: AppTheme.softTealBg,
+                                  child: const Icon(
+                                    Icons.biotech_outlined,
+                                    size: 28,
+                                    color: AppTheme.primaryTeal,
+                                  ),
+                                ),
+                          Positioned(
+                            left: 8,
+                            right: 8,
+                            bottom: 8,
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.94),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
                                   lang == AppLanguage.bn ? c.nameBn : c.nameEn,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                    fontSize: 12.5,
+                                    fontSize: 11.5,
                                     fontWeight: FontWeight.w700,
                                     color: AppTheme.textPrimary,
                                   ),
                                 ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  lang == AppLanguage.bn ? c.nameEn : c.nameBn,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 10.5,
-                                    color: AppTheme.textSecondary,
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
                           ),
                         ],
@@ -428,7 +544,7 @@ class HomeScreen extends ConsumerWidget {
                 },
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             MedicalDisclaimerBanner(lang: lang, compact: true),
           ],
         ),
@@ -442,58 +558,77 @@ class _FeatureTile extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.onTap,
-    this.trailingIcon,
   });
 
   final IconData icon;
-  final IconData? trailingIcon;
   final String title;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.all(13),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: AppTheme.softTealBg,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(icon, color: AppTheme.primaryTeal, size: 26),
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppTheme.borderLight),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0B09090B),
+            blurRadius: 14,
+            offset: Offset(0, 4),
+          ),
+          BoxShadow(
+            color: Color(0x0409090B),
+            blurRadius: 3,
+            offset: Offset(0, 1),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: const BoxDecoration(
+                    color: AppTheme.softTealBg,
+                    shape: BoxShape.circle,
                   ),
-                  if (trailingIcon != null) ...[
-                    const SizedBox(width: 10),
-                    Icon(
-                      trailingIcon,
-                      color: AppTheme.primaryTeal.withValues(alpha: 0.65),
-                      size: 28,
+                  child: Icon(icon, color: AppTheme.primaryTeal, size: 30),
+                ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.1,
+                          color: AppTheme.textPrimary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      size: 18,
+                      color: AppTheme.textSecondary,
                     ),
                   ],
-                ],
-              ),
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.textPrimary,
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

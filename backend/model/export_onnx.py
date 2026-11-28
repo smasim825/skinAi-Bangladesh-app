@@ -12,8 +12,9 @@ from pathlib import Path
 
 import torch
 
-from model.bd_skinnet import BDSkinNet, IMAGE_SIZE
+from model.bd_skinnet import IMAGE_SIZE, load_model
 from model.disease_labels import CLASS_NAMES, NUM_CLASSES
+from model.export_coreml import _dequantize_module
 
 
 def export_onnx(checkpoint_path: str, output_path: str | None = None) -> None:
@@ -22,9 +23,10 @@ def export_onnx(checkpoint_path: str, output_path: str | None = None) -> None:
         onnx_file = ckpt_file.parent / "bd_skinnet.onnx"
     else:
         onnx_file = Path(output_path)
+    onnx_file.parent.mkdir(parents=True, exist_ok=True)
 
     print(f"Loading checkpoint: {ckpt_file}")
-    ckpt = torch.load(ckpt_file, map_location="cpu")
+    ckpt = torch.load(ckpt_file, map_location="cpu", weights_only=False)
 
     class_to_idx = ckpt.get("class_to_idx")
     if isinstance(class_to_idx, dict) and len(class_to_idx) == NUM_CLASSES:
@@ -34,21 +36,22 @@ def export_onnx(checkpoint_path: str, output_path: str | None = None) -> None:
     else:
         ordered_labels = list(CLASS_NAMES)
 
-    model = BDSkinNet(num_classes=len(ordered_labels))
-    model.load_state_dict(ckpt.get("model_state", ckpt))
+    model = load_model(str(ckpt_file), device="cpu")
+    model = _dequantize_module(model)
     model.eval()
 
     dummy = torch.randn(1, 3, IMAGE_SIZE, IMAGE_SIZE)
-    torch.onnx.export(
-        model,
-        dummy,
-        str(onnx_file),
+    export_kwargs = dict(
         export_params=True,
         opset_version=17,
         do_constant_folding=True,
         input_names=["pixel_values"],
         output_names=["logits"],
     )
+    try:
+        torch.onnx.export(model, dummy, str(onnx_file), dynamo=False, **export_kwargs)
+    except TypeError:
+        torch.onnx.export(model, dummy, str(onnx_file), **export_kwargs)
 
     labels_file = onnx_file.with_name("bd_skinnet_labels.json")
     labels_file.write_text(

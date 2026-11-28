@@ -31,6 +31,7 @@ image = (
         "fpdf2>=2.7.6",
         "uharfbuzz>=0.30.0",
         "coremltools>=8.0",
+        "onnx>=1.16.0",
     )
     .add_local_dir(
         str(BACKEND_DIR),
@@ -49,7 +50,7 @@ image = (
         ],
     )
     .run_commands(
-        "cd /app && python -c \"from huggingface_hub import hf_hub_download; from model.export_coreml import export_coreml; ckpt = hf_hub_download(repo_id='rafilovestosuffer/bd-skinnet', filename='bd_skinnet_int8.pth'); export_coreml(ckpt, '/app/model/checkpoints/bd_skinnet.mlmodel')\"",
+        "cd /app && python -c \"from huggingface_hub import hf_hub_download; from model.export_coreml import export_coreml; from model.export_onnx import export_onnx; ckpt = hf_hub_download(repo_id='rafilovestosuffer/bd-skinnet', filename='bd_skinnet_int8.pth'); export_coreml(ckpt, '/app/model/checkpoints/bd_skinnet.mlmodel'); export_onnx(ckpt, '/app/model/checkpoints/bd_skinnet.onnx')\"",
     )
 )
 

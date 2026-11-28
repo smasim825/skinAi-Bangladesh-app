@@ -23,7 +23,7 @@ try:
 except ImportError:
     pass
 
-from fastapi import FastAPI, File, Form, Request, Response, UploadFile
+from fastapi import BackgroundTasks, FastAPI, File, Form, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 
@@ -356,6 +356,9 @@ async def _ask_groq(question: str, lang: str) -> str | None:
     reply_lang = "Bengali (বাংলা)" if is_bn else "English"
     system_prompt = (
         "You are SkinAI Bangladesh's helpful medical triage assistant. "
+        "Note: In Bengali, 'দাদ' means Tinea/Ringworm (fungal infection, NOT grandfather), "
+        "'খোস-পাঁচড়া' means Scabies, 'একজিমা' means Eczema, 'শ্বেতী' means Vitiligo, "
+        "and 'সেবোরিক' means Seborrheic Dermatitis. "
         "Answer clearly, empathetically, and concisely (3-5 sentences) in "
         f"{reply_lang}. Focus on preliminary skin health guidance for Bangladesh "
         "(common conditions: Eczema, Tinea/Ringworm, Scabies, Atopic Dermatitis, "
@@ -374,7 +377,7 @@ async def _ask_groq(question: str, lang: str) -> str | None:
             {"role": "user", "content": question},
         ],
         "temperature": 0.3,
-        "max_tokens": 400,
+        "max_tokens": 1000,
     }
 
     async with httpx.AsyncClient(timeout=20.0) as client:
@@ -408,6 +411,16 @@ async def chat_endpoint(request: Request) -> JSONResponse:
     if not question:
         return JSONResponse({"error": "empty_question"}, status_code=400)
 
+    if os.environ.get("GROQ_API_KEY") or os.environ.get("GEMINI_API_KEY"):
+        try:
+            import asyncio
+            from rag.retriever import answer_question
+            ans = await asyncio.to_thread(answer_question, question, lang=lang)
+            if ans and ans.strip():
+                return JSONResponse({"answer": ans.strip(), "source": "rag"})
+        except Exception as exc:
+            logger.warning("RAG chat fallback triggered: %s", exc)
+
     if os.environ.get("GROQ_API_KEY"):
         try:
             ans = await _ask_groq(question, lang)
@@ -415,15 +428,6 @@ async def chat_endpoint(request: Request) -> JSONResponse:
                 return JSONResponse({"answer": ans, "source": "groq"})
         except Exception as exc:
             logger.warning("Groq chat fallback triggered: %s", exc)
-
-    if os.environ.get("GEMINI_API_KEY"):
-        try:
-            from rag.retriever import answer_question
-            ans = answer_question(question, lang=lang)
-            if ans and ans.strip():
-                return JSONResponse({"answer": ans.strip(), "source": "rag"})
-        except Exception as exc:
-            logger.warning("RAG chat fallback triggered: %s", exc)
 
     return JSONResponse({
         "answer": _grounded_chat_answer(question, lang),
@@ -448,6 +452,18 @@ async def transcribe_endpoint(
         return JSONResponse({"error": "audio_too_large"}, status_code=413)
 
     lang_short = "bn" if language.lower().startswith("bn") else "en"
+    fname = audio.filename or "voice.m4a"
+    ctype = audio.content_type or ""
+    if not ctype or ctype == "application/octet-stream":
+        ext = os.path.splitext(fname)[1].lower()
+        ctype = {
+            ".m4a": "audio/mp4",
+            ".mp4": "audio/mp4",
+            ".wav": "audio/wav",
+            ".mp3": "audio/mpeg",
+            ".webm": "audio/webm",
+            ".ogg": "audio/ogg",
+        }.get(ext, "audio/mp4")
 
     import httpx
 
@@ -463,15 +479,198 @@ async def transcribe_endpoint(
                 },
                 files={
                     "file": (
-                        audio.filename or "voice.m4a",
+                        fname,
                         audio_bytes,
-                        audio.content_type or "audio/mp4",
+                        ctype,
                     )
                 },
             )
-            resp.raise_for_status()
+            if resp.status_code >= 400:
+                logger.warning(
+                    "Groq transcription failed (%s): %s",
+                    resp.status_code,
+                    resp.text[:300],
+                )
+                return JSONResponse(
+                    {"error": "transcription_failed", "detail": resp.text[:200]},
+                    status_code=422 if resp.status_code == 400 else 502,
+                )
             text = (resp.json().get("text") or "").strip()
             return JSONResponse({"text": text, "language": lang_short})
     except Exception as exc:
         logger.warning("Groq transcription failed: %s", exc)
         return JSONResponse({"error": "transcription_failed"}, status_code=502)
+
+
+# ---------------------------------------------------------------------------
+# Banglalink Appzone / Applink SMS & Subscription Webhooks
+# ---------------------------------------------------------------------------
+
+_SMS_SEEN_IDS: dict[str, float] = {}
+
+
+def _is_duplicate_sms(request_id: str) -> bool:
+    if not request_id:
+        return False
+    now = time.time()
+    for k in [k for k, exp in _SMS_SEEN_IDS.items() if exp <= now]:
+        del _SMS_SEEN_IDS[k]
+    if request_id in _SMS_SEEN_IDS:
+        return True
+    _SMS_SEEN_IDS[request_id] = now + 600.0
+    return False
+
+
+def _normalize_tel_address(raw: str) -> str:
+    addr = (raw or "").strip()
+    if addr.lower().startswith("tel:"):
+        return "tel:" + "".join(ch for ch in addr[4:] if ch.isalnum() or ch in "+_-").lstrip("+")
+    digits = "".join(ch for ch in addr if ch.isdigit())
+    if digits.startswith("00"):
+        digits = digits[2:]
+    if digits.startswith("0") and len(digits) == 11:
+        digits = "88" + digits
+    return f"tel:{digits}" if digits else addr
+
+
+async def _send_applink_sms(destination: str, message: str) -> dict:
+    app_id = os.environ.get("APPLINK_APP_ID", "").strip()
+    password = os.environ.get("APPLINK_PASSWORD", "").strip()
+    sender = os.environ.get("APPLINK_SENDER", "").strip()
+    sms_url = os.environ.get("APPLINK_SMS_URL", "https://api.applink.com.bd/sms/send").strip()
+    if not app_id or not password:
+        return {"sent": False, "reason": "applink_credentials_not_configured"}
+
+    import httpx
+
+    payload: dict = {
+        "version": "1.0",
+        "applicationId": app_id,
+        "password": password,
+        "message": message[:480],
+        "destinationAddresses": [_normalize_tel_address(destination)],
+        "deliveryStatusRequest": "0",
+        "encoding": "0",
+    }
+    if sender:
+        payload["sourceAddress"] = sender
+
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            resp = await client.post(
+                sms_url,
+                headers={"Content-Type": "application/json;charset=utf-8"},
+                json=payload,
+            )
+            data = resp.json() if resp.content else {}
+            status_code = str(data.get("statusCode", ""))
+            ok = resp.status_code < 400 and status_code == "S1000"
+            return {
+                "sent": ok,
+                "httpStatus": resp.status_code,
+                "statusCode": status_code,
+                "statusDetail": str(data.get("statusDetail", "")),
+            }
+    except Exception as exc:
+        logger.warning("Applink SMS send failed: %s", exc)
+        return {"sent": False, "reason": str(exc)}
+
+
+async def _process_sms_job(source: str, raw_msg: str) -> None:
+    parts = raw_msg.split(None, 1)
+    if parts and parts[0].lower() in {"skinai", "skin"}:
+        question = parts[1].strip() if len(parts) > 1 else ""
+    else:
+        question = raw_msg
+
+    is_bn = any("\u0980" <= ch <= "\u09ff" for ch in question)
+    lang = "bn" if is_bn else "en"
+
+    if not question:
+        reply = (
+            "SkinAI Bangladesh: ত্বকের সমস্যা বা রোগের নাম লিখে পাঠান (যেমন: দাদ, একজিমা, খোস-পাঁচড়া)। জরুরি হলে জেলা হাসপাতালে যান।"
+            if is_bn or not raw_msg
+            else "SkinAI Bangladesh: Reply with your skin question (e.g. Tinea, Scabies, Eczema). Seek District Hospital care if urgent."
+        )
+    else:
+        reply = ""
+        try:
+            import asyncio
+            from rag.retriever import answer_question
+            reply = await asyncio.to_thread(answer_question, question, lang=lang)
+        except Exception as exc:
+            logger.warning("SMS RAG fallback: %s", exc)
+        if not reply:
+            reply = _grounded_chat_answer(question, lang)
+
+    reply = " ".join(reply.split())[:450]
+    delivery = await _send_applink_sms(source, reply)
+    logger.info("SMS reply processed for %s (sent=%s, code=%s)", source, delivery.get("sent"), delivery.get("statusCode"))
+
+
+@app.api_route("/api/sms", methods=["GET", "POST", "HEAD"])
+async def applink_sms_webhook(request: Request, background: BackgroundTasks) -> JSONResponse:
+    """Banglalink Applink MO SMS receiver: acks S1000 immediately, processes in background."""
+    ack = {"statusCode": "S1000", "statusDetail": "Success"}
+    if request.method in ("GET", "HEAD"):
+        return JSONResponse(ack)
+    try:
+        payload = await request.json()
+    except Exception:
+        return JSONResponse(ack)
+
+    if not isinstance(payload, dict):
+        return JSONResponse(ack)
+
+    app_id = os.environ.get("APPLINK_APP_ID", "").strip()
+    incoming_app_id = str(payload.get("applicationId", "")).strip()
+    if app_id and incoming_app_id and incoming_app_id != app_id:
+        return JSONResponse(ack)
+
+    request_id = str(payload.get("requestId", "")).strip()
+    if _is_duplicate_sms(request_id):
+        return JSONResponse(ack)
+
+    source = str(payload.get("sourceAddress", "")).strip()
+    raw_msg = str(payload.get("message", "")).strip()
+    if source and raw_msg:
+        background.add_task(_process_sms_job, source, raw_msg)
+
+    return JSONResponse(ack)
+
+
+@app.post("/api/sms/send")
+async def applink_sms_send_endpoint(request: Request) -> JSONResponse:
+    """Send an outbound SMS triage/doctor alert via Banglalink Applink."""
+    try:
+        payload = await request.json()
+    except Exception:
+        return JSONResponse({"error": "invalid_json"}, status_code=400)
+
+    destination = str(payload.get("destination", "")).strip()
+    message = str(payload.get("message", "")).strip()
+    if not destination or not message:
+        return JSONResponse({"error": "destination_and_message_required"}, status_code=400)
+
+    result = await _send_applink_sms(destination, message)
+    status = 200 if result.get("sent") else 503
+    return JSONResponse(result, status_code=status)
+
+
+@app.api_route("/api/subscription", methods=["GET", "POST", "HEAD"])
+async def applink_subscription_webhook(request: Request) -> JSONResponse:
+    """Banglalink Applink subscription notification webhook (never logs password)."""
+    ack = {"statusCode": "S1000", "statusDetail": "Success"}
+    if request.method in ("GET", "HEAD"):
+        return JSONResponse(ack)
+    try:
+        payload = await request.json()
+    except Exception:
+        payload = {}
+    if isinstance(payload, dict):
+        logger.info(
+            "Subscription event: status=%s frequency=%s",
+            payload.get("status"),
+            payload.get("frequency"),
+        )
+    return JSONResponse(ack)

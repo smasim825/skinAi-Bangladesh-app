@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skinai_bangladesh/core/localization/app_strings.dart';
 import 'package:skinai_bangladesh/core/theme/app_theme.dart';
+import 'package:skinai_bangladesh/core/widgets/micro_interactions.dart';
 import 'package:skinai_bangladesh/features/screening/application/screening_controller.dart';
 
 class ProcessingScreen extends ConsumerWidget {
@@ -118,7 +119,9 @@ class _LoadingView extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 26),
+        const SizedBox(height: 16),
+        const AnimatedDotLoader(),
+        const SizedBox(height: 22),
         Text(
           S.pick(
             lang,
@@ -146,7 +149,9 @@ class _LoadingView extends StatelessWidget {
             color: AppTheme.textSecondary,
           ),
         ),
-        const SizedBox(height: 26),
+        const SizedBox(height: 16),
+        const AnimatedDotLoader(),
+        const SizedBox(height: 22),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [

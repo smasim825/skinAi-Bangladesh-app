@@ -143,22 +143,43 @@ import UIKit
     }
 
     let multiArray = try MLMultiArray(shape: [1, 3, 224, 224], dataType: .float32)
+    let strides = multiArray.strides.map { $0.intValue }
+    let dstPtr = multiArray.dataPointer.assumingMemoryBound(to: Float.self)
     tensorBytes.withUnsafeBytes { rawBuffer in
-      if let baseAddress = rawBuffer.baseAddress {
+      guard let baseAddress = rawBuffer.baseAddress else { return }
+      if strides == [3 * 224 * 224, 224 * 224, 224, 1] {
         memcpy(multiArray.dataPointer, baseAddress, tensorBytes.count)
+      } else {
+        let src = rawBuffer.bindMemory(to: Float.self)
+        for c in 0..<3 {
+          for y in 0..<224 {
+            for x in 0..<224 {
+              let srcIdx = c * 224 * 224 + y * 224 + x
+              let dstIdx = c * strides[1] + y * strides[2] + x * strides[3]
+              dstPtr[dstIdx] = src[srcIdx]
+            }
+          }
+        }
       }
     }
 
+    let inputName = model.modelDescription.inputDescriptionsByName["pixel_values"] != nil
+      ? "pixel_values"
+      : (model.modelDescription.inputDescriptionsByName.keys.first ?? "pixel_values")
+    let outputName = model.modelDescription.outputDescriptionsByName["logits"] != nil
+      ? "logits"
+      : (model.modelDescription.outputDescriptionsByName.keys.first ?? "logits")
+
     let provider = try MLDictionaryFeatureProvider(dictionary: [
-      "pixel_values": MLFeatureValue(multiArray: multiArray)
+      inputName: MLFeatureValue(multiArray: multiArray)
     ])
     let output = try model.prediction(from: provider)
 
-    guard let logitsArray = output.featureValue(for: "logits")?.multiArrayValue else {
+    guard let logitsArray = output.featureValue(for: outputName)?.multiArrayValue else {
       throw NSError(
         domain: "SkinAICoreML",
         code: 2,
-        userInfo: [NSLocalizedDescriptionKey: "Missing logits output from CoreML model."]
+        userInfo: [NSLocalizedDescriptionKey: "Missing logits output (\(outputName)) from CoreML model."]
       )
     }
 
@@ -190,7 +211,17 @@ import UIKit
 
     let config = MLModelConfiguration()
     config.computeUnits = .all
-    let model = try MLModel(contentsOf: compiledDestination, configuration: config)
+    let model: MLModel
+    do {
+      model = try MLModel(contentsOf: compiledDestination, configuration: config)
+    } catch {
+      // Recover if a previous .mlmodelc compile was partial/corrupted, or try CPU-only
+      try? FileManager.default.removeItem(at: compiledDestination)
+      let tempCompiled = try MLModel.compileModel(at: sourceUrl)
+      try FileManager.default.moveItem(at: tempCompiled, to: compiledDestination)
+      config.computeUnits = .cpuAndGPU
+      model = try MLModel(contentsOf: compiledDestination, configuration: config)
+    }
     self.compiledModelUrl = compiledDestination
     self.cachedSourcePath = sourcePath
     self.cachedModel = model

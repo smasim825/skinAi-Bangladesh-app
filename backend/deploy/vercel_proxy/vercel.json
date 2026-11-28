@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "https://smasim825--skinai-bd-fastapi-app.us-east.modal.run/api/$1"
+    },
+    {
+      "source": "/health",
+      "destination": "https://smasim825--skinai-bd-fastapi-app.us-east.modal.run/health"
+    }
+  ]
+}

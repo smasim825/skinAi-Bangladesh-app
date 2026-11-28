@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:skinai_bangladesh/core/localization/app_strings.dart';
 import 'package:skinai_bangladesh/core/services/offline/offline_model_manager.dart';
 import 'package:skinai_bangladesh/core/theme/app_theme.dart';
+import 'package:skinai_bangladesh/core/widgets/micro_interactions.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -16,7 +17,13 @@ class ProfileScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(S.pick(lang, en: 'Profile & Settings', bn: 'প্রোফাইল ও সেটিংস')),
+        title: Text(
+          S.pick(
+            lang,
+            en: 'Offline Mode & Settings',
+            bn: 'অফলাইন মোড ও সেটিংস',
+          ),
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
@@ -177,7 +184,6 @@ class _OfflineModeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isOffline = state.mode == ScreeningMode.offline;
-    final pct = (state.downloadProgress * 100).round();
 
     return Card(
       child: Padding(
@@ -268,32 +274,21 @@ class _OfflineModeCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             if (state.isDownloading) ...[
-              LinearProgressIndicator(
-                value: state.downloadProgress > 0 ? state.downloadProgress : null,
-                color: AppTheme.primaryTeal,
-                backgroundColor: AppTheme.softTealBg,
-                borderRadius: BorderRadius.circular(8),
+              AnimatedProgressBar(
+                progress: state.downloadProgress,
+                label: S.pick(
+                  lang,
+                  en: 'Downloading offline AI pack',
+                  bn: 'অফলাইন এআই প্যাক ডাউনলোড হচ্ছে',
+                ),
               ),
-              const SizedBox(height: 6),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    S.pick(
-                      lang,
-                      en: 'Downloading offline AI pack ($pct%)...',
-                      bn: 'অফলাইন এআই প্যাক ডাউনলোড হচ্ছে ($pct%)...',
-                    ),
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppTheme.textSecondary,
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: notifier.cancelDownload,
-                    child: Text(S.pick(lang, en: 'Cancel', bn: 'বাতিল')),
-                  ),
-                ],
+              const SizedBox(height: 4),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: notifier.cancelDownload,
+                  child: Text(S.pick(lang, en: 'Cancel', bn: 'বাতিল')),
+                ),
               ),
             ] else if (state.isDownloaded) ...[
               Row(

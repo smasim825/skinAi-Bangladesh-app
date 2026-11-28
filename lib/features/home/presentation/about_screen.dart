@@ -172,7 +172,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                               ),
                             ),
                             Text(
-                              'BD-SkinNet · Swin Transformer + CBAM',
+                              'BD-SkinNet · Mohammad Rafiur Rahman (CUET)',
                               style: const TextStyle(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w600,
@@ -188,8 +188,8 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                   Text(
                     S.pick(
                       lang,
-                      en: 'Read our BD-SkinNet research paper detailing the model architecture, clinical triage methodology, and evaluation across common skin conditions in Bangladesh.',
-                      bn: 'বাংলাদেশের সাধারণ চর্মরোগ শনাক্তকরণ, মডেল আর্কিটেকচার এবং ক্লিনিক্যাল ট্রায়াজ পদ্ধতি নিয়ে আমাদের BD-SkinNet গবেষণাপত্র পড়ুন।',
+                      en: 'Read "BD-SkinNet: Diffusion Augmented Multi-Scale CBAM Swin Transformer for Bangladeshi Clinical Skin Disease Classification" by Mohammad Rafiur Rahman (Dept. of Mechanical Engineering, CUET · ICCIT 2026).',
+                      bn: 'মোহাম্মদ রাফিউর রহমান (মেকানিক্যাল ইঞ্জিনিয়ারিং বিভাগ, চুয়েট · ICCIT 2026)-এর গবেষণাপত্র "BD-SkinNet: Diffusion Augmented Multi-Scale CBAM Swin Transformer for Bangladeshi Clinical Skin Disease Classification" পড়ুন।',
                     ),
                     style: const TextStyle(
                       fontSize: 13.5,

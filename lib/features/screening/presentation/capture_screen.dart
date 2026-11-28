@@ -12,6 +12,7 @@ import 'package:skinai_bangladesh/core/constants/app_constants.dart';
 import 'package:skinai_bangladesh/core/localization/app_strings.dart';
 import 'package:skinai_bangladesh/core/theme/app_theme.dart';
 import 'package:skinai_bangladesh/core/widgets/district_picker_field.dart';
+import 'package:skinai_bangladesh/core/widgets/micro_interactions.dart';
 import 'package:skinai_bangladesh/features/screening/application/screening_controller.dart';
 import 'package:skinai_bangladesh/features/screening/domain/image_validator.dart';
 import 'package:skinai_bangladesh/core/services/speech/speech_helper.dart';
@@ -549,16 +550,20 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(
-                                _isListening
-                                    ? Icons.stop_rounded
-                                    : Icons.mic_none_rounded,
-                                size: 19,
-                                color: _isListening
-                                    ? AppTheme.tierUrgent
-                                    : AppTheme.primaryTealDark,
-                              ),
-                              const SizedBox(width: 6),
+                              if (_isListening) ...[
+                                const AnimatedVoiceEqualizer(
+                                  color: AppTheme.tierUrgent,
+                                  height: 16,
+                                ),
+                                const SizedBox(width: 8),
+                              ] else ...[
+                                const Icon(
+                                  Icons.mic_none_rounded,
+                                  size: 19,
+                                  color: AppTheme.primaryTealDark,
+                                ),
+                                const SizedBox(width: 6),
+                              ],
                               Text(
                                 _isListening
                                     ? S.pick(

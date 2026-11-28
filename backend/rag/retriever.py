@@ -10,6 +10,8 @@ Retrieval hierarchy (fastest → most semantic):
 Provides: load_index(), retrieve(), answer_question()
 """
 
+from __future__ import annotations
+
 import json
 import logging
 import math
@@ -18,7 +20,10 @@ import re
 from collections import Counter
 
 from dotenv import load_dotenv
-from google import genai
+try:
+    from google import genai
+except ImportError:
+    genai = None  # type: ignore[assignment]
 
 from rag.cache import get as _cache_get, put as _cache_put, make_key as _cache_key
 from rag.chroma_store import build_from_chunks as _chroma_build, query as _chroma_query, is_available as _chroma_available
@@ -289,8 +294,10 @@ def _try_load_faiss() -> bool:
 
 # --- Gemini ---
 
-def _get_gemini_client() -> genai.Client:
+def _get_gemini_client():
     global _gemini_client
+    if genai is None:
+        return None
     if _gemini_client is None:
         _gemini_client = genai.Client(api_key=os.getenv("GEMINI_API_KEY", ""))
     return _gemini_client
@@ -515,6 +522,8 @@ def answer_question(
         return _cached
 
     if not _chunks:
+        load_index()
+    if not _chunks:
         logger.warning("answer_question called before load_index().")
         return fallback
 
@@ -572,6 +581,8 @@ def answer_question(
         return answer
 
     client = _get_gemini_client()
+    if client is None:
+        return _redact_medicine_names(_fallback_answer(chunks, lang=lang), lang=lang)
     models_to_try = list(dict.fromkeys(_GEMINI_MODELS))
     gen_config = None
     try:

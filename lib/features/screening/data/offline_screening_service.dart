@@ -1,3 +1,5 @@
+import 'dart:isolate';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,7 +32,9 @@ class OfflineScreeningService {
     }
 
     try {
-      final nchw = OfflineTriageEngine.preprocessImageToNchw(imageBytes);
+      final nchw = await Isolate.run(
+        () => OfflineTriageEngine.preprocessImageToNchw(imageBytes),
+      );
       final rawLogits = await _channel.invokeMethod<List<dynamic>>(
         'runInference',
         <String, dynamic>{
