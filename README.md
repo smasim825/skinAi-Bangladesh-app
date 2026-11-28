@@ -9,11 +9,12 @@
 - **Theme & Category:** **Theme 2: Human Potential, Health & Society** · **04 — Healthcare, MedTech & Longevity**
 - **AppLink App:** **SkinAI** (`APP_019235`)
 
-#### 👥 Team & Research Credits
-| Contributor | Role |
+#### 👥 Team Members & Roles (`CUET_AI_Masaar`)
+| Member | Role |
 | :--- | :--- |
-| **Sayed Mohammed Asim** | Team Lead, Flutter Mobile App, Cloud Backend & Banglalink AppLink Integration |
-| **Mohammad Rafiur Rahman** | AI/ML Engineer & Author of [`BD-SkinNet` (ICCIT 2026)](assets/docs/bd_skinnet_research.pdf) |
+| **Sayed Mohammed Asim** | Team Lead, App & Frontend Developer |
+| **Mahmudul Hasan Nabil** | Backend Developer & RAG System Designer |
+| **Mohammad Rafiur Rahman** | Core Idea Giver, AI/ML Engineer & Author of [`BD-SkinNet` (ICCIT 2026)](assets/docs/bd_skinnet_research.pdf) |
 
 ---
 
