@@ -19,6 +19,7 @@
 ---
 
 [![Live Web App](https://img.shields.io/badge/Live_Web_App-skinai--bangladesh.vercel.app-0f766e?style=flat&logo=vercel&logoColor=white)](https://skinai-bangladesh.vercel.app/)
+[![Download Android APK](https://img.shields.io/badge/Android_APK-Download-3DDC84?style=flat&logo=android&logoColor=white)](https://drive.google.com/drive/folders/12Uj6yC2TiutohgraEUkT2phbhUGSyBHb)
 [![Modal AI API](https://img.shields.io/badge/Cloud_API-Modal_FastAPI-16a34a?style=flat&logo=fastapi&logoColor=white)](https://smasim825--skinai-bd-fastapi-app.us-east.modal.run)
 [![Banglalink AppLink](https://img.shields.io/badge/Banglalink_AppLink-SMS_%2B_Subscription-f37021?style=flat)](https://skinai-bd-api.vercel.app)
 [![Research Paper](https://img.shields.io/badge/Research-ICCIT_2026_PDF-0B3D91?style=flat)](assets/docs/bd_skinnet_research.pdf)
@@ -42,6 +43,7 @@ flutter · dart · ios · android · web · fastapi · pytorch · swin-transform
 ### Live Endpoints & Demo
 
 - **Live Web App:** **[https://skinai-bangladesh.vercel.app/](https://skinai-bangladesh.vercel.app/)**
+- **Android APK Download:** **[Download SkinAI APK (Google Drive)](https://drive.google.com/drive/folders/12Uj6yC2TiutohgraEUkT2phbhUGSyBHb)**
 - **Modal AI & Webhook Backend:** `https://smasim825--skinai-bd-fastapi-app.us-east.modal.run`
 - **Banglalink AppLink Webhook Proxy:** `https://skinai-bd-api.vercel.app`
 
