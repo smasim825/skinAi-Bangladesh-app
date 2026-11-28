@@ -147,6 +147,5 @@ skinAi-Bangladesh-app/
 │   ├── core/                          # Config, Dio network client, GoRouter, theme, EN/BN l10n
 │   └── features/                      # Home, Screening, Ask AI, Insights, Hospitals, Profile
 ├── scripts/                           # Local dev & launch scripts
-├── BACKEND_INTEGRATION.md             # Backend API contract
 └── pubspec.yaml
 ```
