@@ -120,9 +120,21 @@ Banglalink User (SMS: "skinai দাদ")
 
 SkinAI Bangladesh is backed by peer-reviewed academic research accepted at the **2026 29th International Conference on Computer and Information Technology (ICCIT)** (*18–20 December 2026, Cox's Bazar, Bangladesh*):
 
-| Research Paper (Page 1 Preview) | Key Contributions & Benchmarks |
-| :---: | :--- |
-| <a href="assets/docs/bd_skinnet_research.pdf"><img src="assets/images/for%20readme/paper_page1.png" width="320" alt="BD-SkinNet ICCIT 2026 Research Paper Page 1"/></a><br/>*[📄 Read Full Paper (PDF)](assets/docs/bd_skinnet_research.pdf)* | **Title:** *BD-SkinNet: Diffusion Augmented Multi-Scale CBAM Swin Transformer for Bangladeshi Clinical Skin Disease Classification*<br/><br/>**Author:** Mohammad Rafiur Rahman (*Dept. of Mechanical Engineering, CUET*)<br/><br/>• **Why It Matters:** Western dermoscopy models (HAM10000/ISIC, Fitzpatrick I–III) fail on Bangladeshi ambient-light clinical photos (Fitzpatrick IV–VI).<br/>• **Unified Bangladeshi Corpus:** Merged `SkinDiseaseBD` + `SkinDisNet` (3,322 real images across 3 Bangladeshi medical institutions) + 1,039 Stable Diffusion v1.5 synthetic images for minority classes.<br/>• **Architecture:** `swin_base_patch4_window7_224` + stage-wise **CBAM** attention + 1,920-d multi-scale aggregation.<br/>• **Results (499-image test set):** **92.37% Accuracy** · **0.9246 Macro F1** · **0.9937 AUC-ROC** · **0.9103 Cohen's κ** (outperforming 15 baselines).<br/>• **Covered Classes:** Atopic Dermatitis, Contact Dermatitis, Eczema, Scabies, Seborrheic Dermatitis, Tinea (Ringworm), and Vitiligo. |
+- **Title:** *BD-SkinNet: Diffusion Augmented Multi-Scale CBAM Swin Transformer for Bangladeshi Clinical Skin Disease Classification*
+- **Author:** Mohammad Rafiur Rahman (*Dept. of Mechanical Engineering, CUET*)
+- **Why It Matters:** Western dermoscopy models (HAM10000/ISIC, Fitzpatrick I–III) fail on Bangladeshi ambient-light clinical photos (Fitzpatrick IV–VI).
+- **Unified Bangladeshi Corpus:** Merged `SkinDiseaseBD` + `SkinDisNet` (3,322 real images across 3 Bangladeshi medical institutions) + 1,039 Stable Diffusion v1.5 synthetic images for minority classes.
+- **Architecture:** `swin_base_patch4_window7_224` + stage-wise **CBAM** attention + 1,920-d multi-scale aggregation.
+- **Evaluated Results (499-image test set):** **92.37% Accuracy** · **0.9246 Macro F1** · **0.9937 AUC-ROC** · **0.9103 Cohen's κ** (outperforming 15 baselines).
+- **Covered Classes:** Atopic Dermatitis, Contact Dermatitis, Eczema, Scabies, Seborrheic Dermatitis, Tinea (Ringworm), and Vitiligo.
+
+<p align="center">
+  <a href="assets/docs/bd_skinnet_research.pdf">
+    <img src="assets/images/for%20readme/paper_page1.png" width="480" alt="BD-SkinNet ICCIT 2026 Research Paper Page 1"/>
+  </a>
+  <br/>
+  <em><a href="assets/docs/bd_skinnet_research.pdf">📄 Click to Read Full ICCIT 2026 Paper (PDF)</a></em>
+</p>
 
 > **Medical Disclaimer:** SkinAI provides preliminary AI-assisted skin health screening and educational guidance only. It is **not** a medical diagnosis. Always consult a qualified physician or dermatologist for clinical decisions.
 
