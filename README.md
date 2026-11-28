@@ -148,23 +148,3 @@ skinAi-Bangladesh-app/
 ├── BACKEND_INTEGRATION.md             # Backend API contract
 └── pubspec.yaml
 ```
-
----
-
-## 🛠️ Quickstart
-
-### Flutter App (Mobile & Web)
-```bash
-git clone https://github.com/smasim825/skinAi-Bangladesh-app.git
-cd skinAi-Bangladesh-app
-flutter pub get
-cp .env.example .env
-flutter run --dart-define-from-file=.env
-```
-
-### Backend & AppLink Webhooks (Local / Modal)
-```bash
-cd backend
-pip install -r requirements.txt
-uvicorn webhook.server:app --host 0.0.0.0 --port 8000
-```
