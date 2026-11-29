@@ -488,26 +488,26 @@ class HomeScreen extends ConsumerWidget {
                   Text(
                     S.pick(
                       lang,
-                      en: 'Get skin advice from our AI assistant via SMS · ৳1/day',
-                      bn: 'এসএমএসে AI থেকে ত্বকের পরামর্শ নিন · ৳১/দিন',
+                      en: 'Get skin advice via SMS · ৳1/day',
+                      bn: 'এসএমএসে ত্বকের পরামর্শ নিন · ৳১/দিন',
                     ),
                     style: const TextStyle(
-                      fontSize: 11,
+                      fontSize: 10.5,
                       fontWeight: FontWeight.w600,
                       color: AppTheme.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 9),
+                  const SizedBox(height: 8),
                   Padding(
-                    padding: const EdgeInsets.only(right: 58),
+                    padding: const EdgeInsets.only(right: 98),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 8,
+                        horizontal: 8,
+                        vertical: 7,
                       ),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.92),
-                        borderRadius: BorderRadius.circular(11),
+                        borderRadius: BorderRadius.circular(10),
                         border: Border.all(
                           color: Colors.white.withValues(alpha: 0.96),
                         ),
@@ -516,37 +516,37 @@ class HomeScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Container(
-                            width: 26,
-                            height: 26,
+                            width: 22,
+                            height: 22,
                             margin: const EdgeInsets.only(top: 1),
                             decoration: BoxDecoration(
                               color:
                                   AppTheme.primaryTeal.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(7),
+                              borderRadius: BorderRadius.circular(6),
                             ),
                             child: const Icon(
                               Icons.forum_outlined,
                               color: AppTheme.primaryTeal,
-                              size: 15,
+                              size: 13,
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 7),
                           Expanded(
                             child: Text(
                               S.pick(
                                 lang,
-                                en: '1. Activate: Send "START skinai" to 21213\n'
-                                    '2. Confirm: Reply "A" to 21213\n'
-                                    '3. Ask AI: Send "skinai <question>" (e.g., skinai দাদ)',
+                                en: '1. Activate: "START skinai" → 21213\n'
+                                    '2. Confirm: Reply "A" → 21213\n'
+                                    '3. Ask AI: "skinai <question>"',
                                 bn: '১. চালু: "START skinai" → ২১২১৩\n'
                                     '২. নিশ্চিত: "A" লিখুন → ২১২১৩\n'
-                                    '৩. প্রশ্ন: "skinai <প্রশ্ন>" (যেমন: skinai দাদ)',
+                                    '৩. প্রশ্ন: "skinai <প্রশ্ন>"',
                               ),
                               style: const TextStyle(
-                                fontSize: 10.5,
+                                fontSize: 9.5,
                                 color: AppTheme.textPrimary,
                                 fontWeight: FontWeight.w500,
-                                height: 1.4,
+                                height: 1.38,
                               ),
                             ),
                           ),
