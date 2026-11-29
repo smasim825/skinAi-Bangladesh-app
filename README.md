@@ -65,7 +65,7 @@ Skin diseases account for roughly **12–15% of outpatient visits** at rural hea
 ### 1. Home & Screening Intake
 | 🏠 Home Dashboard | 🎙️ Voice Input | 📋 Patient History |
 |:---:|:---:|:---:|
-| <img src="assets/images/for%20readme/IMG_6288.PNG" width="230" alt="Home Dashboard"/> | <img src="assets/images/for%20readme/IMG_6289.PNG" width="230" alt="Voice Input"/> | <img src="assets/images/for%20readme/IMG_6290.PNG" width="230" alt="Patient Data"/> |
+| <img src="assets/images/for%20readme/IMG_6308.PNG" width="230" alt="Home Dashboard"/> | <img src="assets/images/for%20readme/IMG_6289.PNG" width="230" alt="Voice Input"/> | <img src="assets/images/for%20readme/IMG_6290.PNG" width="230" alt="Patient Data"/> |
 | *Bilingual hub (`EN / বাংলা`)* | *Bengali & English voice intake* | *History & red-flag safety floor* |
 
 ### 2. Photo Capture & Bilingual Ask AI
