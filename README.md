@@ -100,51 +100,32 @@ SkinAI integrates **two Banglalink AppLink APIs** following the official [`Appli
 
 <table>
   <tr>
-    <td width="290" align="center" valign="top">
-      <img src="assets/images/for%20readme/IMG_6307.PNG" width="270" alt="In-App Banglalink AppLink SMS Card"/>
+    <td width="300" align="center" valign="top">
+      <img src="assets/images/for%20readme/IMG_6307.PNG" width="280" alt="In-App Banglalink AppLink SMS Card"/>
       <br/>
       <sub><em>In-app Banglalink SMS card (<code>21213</code>)</em></sub>
     </td>
     <td valign="top">
-      <table>
-        <thead>
-          <tr>
-            <th>API</th>
-            <th>Endpoint</th>
-            <th>Behavior</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>SMS API (MO + MT)</strong></td>
-            <td><code>POST /api/sms</code></td>
-            <td>Validates <code>applicationId</code>, deduplicates <code>requestId</code> (600s window), returns <code>{"statusCode": "S1000"}</code> immediately, and dispatches bilingual RAG/Groq replies via <code>BackgroundTasks</code> (<code>encoding: "0"</code>, <code>tel:880...</code>).</td>
-          </tr>
-          <tr>
-            <td><strong>Subscription API</strong></td>
-            <td><code>POST /api/subscription</code></td>
-            <td>Handles daily <strong>1.00 BDT/day</strong> Banglalink subscription (<code>START skinai</code> → <code>A</code> on <code>21213</code>), redacts credentials before logging, and acknowledges with <code>S1000</code>.</td>
-          </tr>
-        </tbody>
-      </table>
+      <p><strong>1. SMS API (MO + MT) — <code>POST /api/sms</code></strong></p>
+      <ul>
+        <li>Validates <code>applicationId</code> and deduplicates <code>requestId</code> (600s window).</li>
+        <li>Returns <code>{"statusCode": "S1000", "statusDetail": "Success"}</code> immediately.</li>
+        <li>Dispatches bilingual RAG/Groq replies via FastAPI <code>BackgroundTasks</code> (<code>encoding: "0"</code>, <code>tel:880...</code>).</li>
+      </ul>
+      <p><strong>2. Subscription API — <code>POST /api/subscription</code></strong></p>
+      <ul>
+        <li>Handles daily <strong>1.00 BDT/day</strong> subscription (<code>START skinai</code> → <code>A</code> on <code>21213</code>).</li>
+        <li>Redacts credentials before logging and acknowledges with <code>S1000</code>.</li>
+      </ul>
+      <p><strong>3. Request Flow</strong></p>
       <pre>
-Banglalink User (SMS: "skinai দাদ")
-        │
-        ▼
-  Banglalink AppLink Gateway
-        │
-        ▼
-  https://skinai-bd-api.vercel.app/api/sms
-        │ (Edge Proxy)
-        ▼
-  Modal FastAPI (/api/sms)
-    ├── 1. Immediate ACK: {"statusCode": "S1000"}
-    └── 2. BackgroundTasks: RAG + Groq (Bangla/EN)
-        │
-        ▼
-  AppLink MT SMS (/sms/send) ──▶ User Handset
+User ("skinai দাদ") ──▶ AppLink (21213)
+  ──▶ skinai-bd-api.vercel.app/api/sms
+  ──▶ Modal FastAPI (/api/sms)
+        ├── ACK: {"statusCode": "S1000"}
+        └── Async: RAG + Groq ──▶ MT SMS
       </pre>
-      <p><strong>Schema Verification:</strong> Tested end-to-end against <code>Applink-as-a-skill</code> (<code>mock-applink.mjs</code>) with <code>verdict: OK</code> (<code>problems: []</code>, <code>warnings: []</code>).</p>
+      <p><strong>Schema Verification:</strong> Tested end-to-end against <code>Applink-as-a-skill</code> (<code>mock-applink.mjs</code>) with <code>verdict: OK</code>.</p>
     </td>
   </tr>
 </table>
