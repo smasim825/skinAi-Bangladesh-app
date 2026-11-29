@@ -225,8 +225,8 @@ class HomeScreen extends ConsumerWidget {
                                         TextSpan(
                                           text: S.pick(
                                             lang,
-                                            en: 'Right Care',
-                                            bn: 'চিকিৎসা নিন',
+                                            en: 'Right Guidance',
+                                            bn: 'পরামর্শ নিন',
                                           ),
                                           style: const TextStyle(
                                             color: AppTheme.primaryTeal,
@@ -239,8 +239,8 @@ class HomeScreen extends ConsumerWidget {
                                   Text(
                                     S.pick(
                                       lang,
-                                      en: 'Early screening & guidance\nfor healthier skin.',
-                                      bn: 'প্রাথমিক স্ক্রিনিং ও পরামর্শ।\nসুস্থ ত্বকের জন্য।',
+                                      en: 'Early screening & next steps\nfor healthier skin.',
+                                      bn: 'প্রাথমিক স্ক্রিনিং ও সঠিক দিকনির্দেশনা।\nসুস্থ ত্বকের জন্য।',
                                     ),
                                     style: const TextStyle(
                                       fontSize: 10.5,
