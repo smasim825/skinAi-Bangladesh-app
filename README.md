@@ -90,12 +90,18 @@ Skin diseases account for roughly **12–15% of outpatient visits** at rural hea
 
 ## 📡 Banglalink AppLink Integration (`APP_019235`)
 
-SkinAI integrates **two Banglalink AppLink APIs** following the official [`Applink-as-a-skill`](https://github.com/hSenidMobileCPaaS/Applink-as-a-skill) specification:
+<p align="left">
+  <img src="assets/images/banglalink-removebg-preview.png" height="36" alt="Banglalink"/>
+  &nbsp;&nbsp;&nbsp;
+  <img src="assets/images/applink-removebg-preview.png" height="28" alt="AppLink"/>
+</p>
 
-| API | Endpoint | Behavior |
-| :--- | :--- | :--- |
-| **SMS API (MO + MT)** | `POST /api/sms` | Validates `applicationId`, deduplicates `requestId` (600s window), returns `{"statusCode": "S1000", "statusDetail": "Success"}` immediately, and dispatches bilingual RAG/Groq replies asynchronously via FastAPI `BackgroundTasks` with `"encoding": "0"` and `tel:880...` normalization. |
-| **Subscription API** | `POST /api/subscription` | Handles daily **1.00 BDT/day** Banglalink subscription events, redacts credentials before logging, and acknowledges with `S1000`. |
+SkinAI integrates **two Banglalink AppLink APIs** following the official [`Applink-as-a-skill`](https://github.com/hSenidMobileCPaaS/Applink-as-a-skill) specification, with a dedicated in-app activation & SMS card on the Home screen:
+
+| In-App Banglalink SMS Card | API | Endpoint & Behavior |
+| :---: | :--- | :--- |
+| <img src="assets/images/for%20readme/IMG_6307.PNG" width="240" alt="In-App Banglalink AppLink SMS Card"/> | **SMS API (MO + MT)**<br/>`POST /api/sms` | Validates `applicationId`, deduplicates `requestId` (600s window), returns `{"statusCode": "S1000", "statusDetail": "Success"}` immediately, and dispatches bilingual RAG/Groq replies asynchronously via FastAPI `BackgroundTasks` with `"encoding": "0"` and `tel:880...` normalization. |
+| | **Subscription API**<br/>`POST /api/subscription` | Handles daily **1.00 BDT/day** Banglalink subscription (`START skinai` → `A` on `21213`), redacts credentials before logging, and acknowledges with `S1000`. |
 
 ```text
 Banglalink User (SMS: "skinai দাদ")
