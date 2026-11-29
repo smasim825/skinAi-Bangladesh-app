@@ -426,7 +426,7 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ],
               ),
-              padding: const EdgeInsets.fromLTRB(14, 94, 14, 14),
+              padding: const EdgeInsets.fromLTRB(14, 110, 14, 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
