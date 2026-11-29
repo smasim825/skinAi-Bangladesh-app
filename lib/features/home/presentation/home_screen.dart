@@ -435,7 +435,7 @@ class HomeScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Image.asset(
-                        'assets/images/banglalink.png',
+                        'assets/images/banglalink-removebg-preview.png',
                         height: 28,
                         fit: BoxFit.contain,
                       ),
@@ -461,7 +461,7 @@ class HomeScreen extends ConsumerWidget {
                               ),
                             ),
                             Image.asset(
-                              'assets/images/applink.png',
+                              'assets/images/applink-removebg-preview.png',
                               height: 15,
                               fit: BoxFit.contain,
                             ),
