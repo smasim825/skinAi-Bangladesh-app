@@ -558,60 +558,76 @@ class HomeScreen extends ConsumerWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: () async {
-                            final uri =
-                                Uri.parse('sms:21213?body=START%20skinai');
-                            await launchUrl(uri);
-                          },
-                          icon: const Icon(Icons.bolt_rounded, size: 16),
-                          label: Text(
-                            S.pick(lang, en: '1. Activate', bn: '১. চালু করুন'),
-                            style: const TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
+                        child: SizedBox(
+                          height: 40,
+                          child: OutlinedButton.icon(
+                            onPressed: () async {
+                              final uri =
+                                  Uri.parse('sms:21213?body=START%20skinai');
+                              await launchUrl(uri);
+                            },
+                            icon: const Icon(Icons.bolt_rounded, size: 16),
+                            label: Text(
+                              S.pick(
+                                lang,
+                                en: '1. Activate',
+                                bn: '১. চালু করুন',
+                              ),
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
-                          ),
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor:
-                                Colors.white.withValues(alpha: 0.94),
-                            foregroundColor: const Color(0xFFE05D10),
-                            side: BorderSide(
-                              color: const Color(0xFFF37021)
-                                  .withValues(alpha: 0.55),
-                            ),
-                            padding: const EdgeInsets.symmetric(vertical: 9),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(11),
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor:
+                                  Colors.white.withValues(alpha: 0.94),
+                              foregroundColor: const Color(0xFFE05D10),
+                              side: BorderSide(
+                                color: const Color(0xFFF37021)
+                                    .withValues(alpha: 0.55),
+                              ),
+                              minimumSize: const Size(0, 40),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 8),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(11),
+                              ),
                             ),
                           ),
                         ),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: FilledButton.icon(
-                          onPressed: () async {
-                            final uri = Uri.parse('sms:21213?body=skinai%20');
-                            await launchUrl(uri);
-                          },
-                          icon: const Icon(Icons.send_rounded, size: 15),
-                          label: Text(
-                            S.pick(
-                              lang,
-                              en: '2. Ask Question',
-                              bn: '২. প্রশ্ন করুন',
+                        child: SizedBox(
+                          height: 40,
+                          child: FilledButton.icon(
+                            onPressed: () async {
+                              final uri = Uri.parse('sms:21213?body=skinai%20');
+                              await launchUrl(uri);
+                            },
+                            icon: const Icon(Icons.send_rounded, size: 15),
+                            label: Text(
+                              S.pick(
+                                lang,
+                                en: '2. Ask Question',
+                                bn: '২. প্রশ্ন করুন',
+                              ),
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
-                            style: const TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: const Color(0xFFF37021),
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 9),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(11),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: const Color(0xFFF37021),
+                              foregroundColor: Colors.white,
+                              minimumSize: const Size(0, 40),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 8),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(11),
+                              ),
                             ),
                           ),
                         ),
