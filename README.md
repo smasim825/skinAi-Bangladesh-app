@@ -1,4 +1,4 @@
-<p align="center">
+check for readme i upload one more ss where it inlcudes the banglalink sms features add it with any where to explain the feature and add here more like applink logo and banglalink logo in readme<p align="center">
   <img src="assets/images/for%20readme/banner.png" width="100%" alt="SkinAI Bangladesh — AI Skin Screening at Your Fingertips"/>
 </p>
 
@@ -91,17 +91,23 @@ Skin diseases account for roughly **12–15% of outpatient visits** at rural hea
 ## 📡 Banglalink AppLink Integration (`APP_019235`)
 
 <p align="left">
-  <img src="assets/images/banglalink-removebg-preview.png" height="36" alt="Banglalink"/>
+  <img src="assets/images/banglalink.png" height="40" alt="Banglalink"/>
   &nbsp;&nbsp;&nbsp;
-  <img src="assets/images/applink-removebg-preview.png" height="28" alt="AppLink"/>
+  <img src="assets/images/applink.png" height="32" alt="AppLink"/>
 </p>
 
 SkinAI integrates **two Banglalink AppLink APIs** following the official [`Applink-as-a-skill`](https://github.com/hSenidMobileCPaaS/Applink-as-a-skill) specification, with a dedicated in-app activation & SMS card on the Home screen:
 
-| In-App Banglalink SMS Card | API | Endpoint & Behavior |
-| :---: | :--- | :--- |
-| <img src="assets/images/for%20readme/IMG_6307.PNG" width="240" alt="In-App Banglalink AppLink SMS Card"/> | **SMS API (MO + MT)**<br/>`POST /api/sms` | Validates `applicationId`, deduplicates `requestId` (600s window), returns `{"statusCode": "S1000", "statusDetail": "Success"}` immediately, and dispatches bilingual RAG/Groq replies asynchronously via FastAPI `BackgroundTasks` with `"encoding": "0"` and `tel:880...` normalization. |
-| | **Subscription API**<br/>`POST /api/subscription` | Handles daily **1.00 BDT/day** Banglalink subscription (`START skinai` → `A` on `21213`), redacts credentials before logging, and acknowledges with `S1000`. |
+| API | Endpoint | Behavior |
+| :--- | :--- | :--- |
+| **SMS API (MO + MT)** | `POST /api/sms` | Validates `applicationId`, deduplicates `requestId` (600s window), returns `{"statusCode": "S1000", "statusDetail": "Success"}` immediately, and dispatches bilingual RAG/Groq replies asynchronously via FastAPI `BackgroundTasks` with `"encoding": "0"` and `tel:880...` normalization. |
+| **Subscription API** | `POST /api/subscription` | Handles daily **1.00 BDT/day** Banglalink subscription (`START skinai` → `A` on `21213`), redacts credentials before logging, and acknowledges with `S1000`. |
+
+<p align="center">
+  <img src="assets/images/for%20readme/IMG_6307.PNG" width="300" alt="In-App Banglalink AppLink SMS Card"/>
+  <br/>
+  <em>In-app Banglalink AppLink SMS activation &amp; query card (<code>21213</code>)</em>
+</p>
 
 ```text
 Banglalink User (SMS: "skinai দাদ")
