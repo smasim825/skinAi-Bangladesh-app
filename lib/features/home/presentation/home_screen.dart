@@ -411,12 +411,12 @@ class HomeScreen extends ConsumerWidget {
                 color: const Color(0xFFFFF8F2),
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
-                  color: const Color(0xFFF37021).withValues(alpha: 0.28),
+                  color: const Color(0xFFF37021).withValues(alpha: 0.25),
                 ),
                 image: const DecorationImage(
-                  image: AssetImage('assets/images/applink_sms_cart.png'),
-                  fit: BoxFit.fitWidth,
-                  alignment: Alignment.topCenter,
+                  image: AssetImage('assets/images/sectionBanglalink.png'),
+                  fit: BoxFit.cover,
+                  alignment: Alignment.centerRight,
                 ),
                 boxShadow: [
                   BoxShadow(
@@ -426,10 +426,51 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ],
               ),
-              padding: const EdgeInsets.fromLTRB(12, 76, 12, 12),
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Image.asset(
+                        'assets/images/banglalink.png',
+                        height: 28,
+                        fit: BoxFit.contain,
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color:
+                              const Color(0xFFFDE6D2).withValues(alpha: 0.92),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text(
+                              'Powered by  ',
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                                color: AppTheme.textPrimary,
+                              ),
+                            ),
+                            Image.asset(
+                              'assets/images/applink.png',
+                              height: 15,
+                              fit: BoxFit.contain,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
                   Text(
                     S.pick(
                       lang,
@@ -437,17 +478,17 @@ class HomeScreen extends ConsumerWidget {
                       bn: 'বাংলালিংক এসএমএস · ২১২১৩',
                     ),
                     style: const TextStyle(
-                      fontSize: 15,
+                      fontSize: 15.5,
                       fontWeight: FontWeight.w800,
                       color: AppTheme.textPrimary,
                       letterSpacing: -0.2,
                     ),
                   ),
-                  const SizedBox(height: 1),
+                  const SizedBox(height: 2),
                   Text(
                     S.pick(
                       lang,
-                      en: 'Get AI skin advice via SMS · ৳1/day',
+                      en: 'Get skin advice from our AI assistant via SMS · ৳1/day',
                       bn: 'এসএমএসে AI থেকে ত্বকের পরামর্শ নিন · ৳১/দিন',
                     ),
                     style: const TextStyle(
@@ -456,9 +497,9 @@ class HomeScreen extends ConsumerWidget {
                       color: AppTheme.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 9),
                   Padding(
-                    padding: const EdgeInsets.only(right: 54),
+                    padding: const EdgeInsets.only(right: 58),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
@@ -468,7 +509,7 @@ class HomeScreen extends ConsumerWidget {
                         color: Colors.white.withValues(alpha: 0.92),
                         borderRadius: BorderRadius.circular(11),
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.95),
+                          color: Colors.white.withValues(alpha: 0.96),
                         ),
                       ),
                       child: Row(
@@ -494,15 +535,15 @@ class HomeScreen extends ConsumerWidget {
                             child: Text(
                               S.pick(
                                 lang,
-                                en: '1. Activate: "START skinai" → 21213\n'
-                                    '2. Confirm: Reply "A" → 21213\n'
-                                    '3. Ask AI: "skinai <question>"',
+                                en: '1. Activate: Send "START skinai" to 21213\n'
+                                    '2. Confirm: Reply "A" to 21213\n'
+                                    '3. Ask AI: Send "skinai <question>" (e.g., skinai দাদ)',
                                 bn: '১. চালু: "START skinai" → ২১২১৩\n'
                                     '২. নিশ্চিত: "A" লিখুন → ২১২১৩\n'
-                                    '৩. প্রশ্ন: "skinai <প্রশ্ন>"',
+                                    '৩. প্রশ্ন: "skinai <প্রশ্ন>" (যেমন: skinai দাদ)',
                               ),
                               style: const TextStyle(
-                                fontSize: 11,
+                                fontSize: 10.5,
                                 color: AppTheme.textPrimary,
                                 fontWeight: FontWeight.w500,
                                 height: 1.4,
@@ -513,7 +554,7 @@ class HomeScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
                   Row(
                     children: [
                       Expanded(
