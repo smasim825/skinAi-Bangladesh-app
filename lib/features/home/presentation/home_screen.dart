@@ -426,7 +426,7 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ],
               ),
-              padding: const EdgeInsets.fromLTRB(14, 54, 14, 14),
+              padding: const EdgeInsets.fromLTRB(14, 94, 14, 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -447,8 +447,8 @@ class HomeScreen extends ConsumerWidget {
                   Text(
                     S.pick(
                       lang,
-                      en: 'Get skin advice from our AI assistant via SMS · ৳1/day',
-                      bn: 'এসএমএসের মাধ্যমে আমাদের AI থেকে ত্বকের পরামর্শ নিন · ৳১/দিন',
+                      en: 'Get AI skin advice via SMS · ৳1/day',
+                      bn: 'এসএমএসে AI থেকে ত্বকের পরামর্শ নিন · ৳১/দিন',
                     ),
                     style: const TextStyle(
                       fontSize: 11.5,
