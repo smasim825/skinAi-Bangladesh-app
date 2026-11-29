@@ -415,7 +415,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 image: const DecorationImage(
                   image: AssetImage('assets/images/applink_sms_cart.png'),
-                  fit: BoxFit.cover,
+                  fit: BoxFit.fitWidth,
                   alignment: Alignment.topCenter,
                 ),
                 boxShadow: [
@@ -426,7 +426,7 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ],
               ),
-              padding: const EdgeInsets.fromLTRB(14, 110, 14, 14),
+              padding: const EdgeInsets.fromLTRB(12, 76, 12, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -437,13 +437,13 @@ class HomeScreen extends ConsumerWidget {
                       bn: 'বাংলালিংক এসএমএস · ২১২১৩',
                     ),
                     style: const TextStyle(
-                      fontSize: 16,
+                      fontSize: 15,
                       fontWeight: FontWeight.w800,
                       color: AppTheme.textPrimary,
                       letterSpacing: -0.2,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 1),
                   Text(
                     S.pick(
                       lang,
@@ -451,65 +451,69 @@ class HomeScreen extends ConsumerWidget {
                       bn: 'এসএমএসে AI থেকে ত্বকের পরামর্শ নিন · ৳১/দিন',
                     ),
                     style: const TextStyle(
-                      fontSize: 11.5,
+                      fontSize: 11,
                       fontWeight: FontWeight.w600,
                       color: AppTheme.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.90),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.95),
+                  const SizedBox(height: 8),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 54),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.92),
+                        borderRadius: BorderRadius.circular(11),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.95),
+                        ),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 26,
+                            height: 26,
+                            margin: const EdgeInsets.only(top: 1),
+                            decoration: BoxDecoration(
+                              color:
+                                  AppTheme.primaryTeal.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(7),
+                            ),
+                            child: const Icon(
+                              Icons.forum_outlined,
+                              color: AppTheme.primaryTeal,
+                              size: 15,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              S.pick(
+                                lang,
+                                en: '1. Activate: "START skinai" → 21213\n'
+                                    '2. Confirm: Reply "A" → 21213\n'
+                                    '3. Ask AI: "skinai <question>"',
+                                bn: '১. চালু: "START skinai" → ২১২১৩\n'
+                                    '২. নিশ্চিত: "A" লিখুন → ২১২১৩\n'
+                                    '৩. প্রশ্ন: "skinai <প্রশ্ন>"',
+                              ),
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: AppTheme.textPrimary,
+                                fontWeight: FontWeight.w500,
+                                height: 1.4,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 30,
-                          height: 30,
-                          margin: const EdgeInsets.only(top: 2),
-                          decoration: BoxDecoration(
-                            color: AppTheme.primaryTeal.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: const Icon(
-                            Icons.forum_outlined,
-                            color: AppTheme.primaryTeal,
-                            size: 17,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            S.pick(
-                              lang,
-                              en: '1. Activate: Send "START skinai" to 21213\n'
-                                  '2. Confirm: Reply "A" to 21213\n'
-                                  '3. Ask AI: Send "skinai <question>" (e.g., skinai দাদ)',
-                              bn: '১. চালু করতে: ২১২১৩ নম্বরে "START skinai" পাঠান\n'
-                                  '২. নিশ্চিত করতে: "A" লিখে রিপ্লাই দিন\n'
-                                  '৩. প্রশ্ন করতে: "skinai <প্রশ্ন>" পাঠান (যেমন: skinai দাদ)',
-                            ),
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              color: AppTheme.textPrimary,
-                              fontWeight: FontWeight.w500,
-                              height: 1.45,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   Row(
                     children: [
                       Expanded(
