@@ -65,25 +65,25 @@ Skin diseases account for roughly **12–15% of outpatient visits** at rural hea
 ### 1. Home & Screening Intake
 | 🏠 Home Dashboard | 🎙️ Voice Input | 📋 Patient History |
 |:---:|:---:|:---:|
-| <img src="assets/images/for%20readme/mockup_home.png" width="230" alt="Home Dashboard"/> | <img src="assets/images/for%20readme/mockup_voice_input.png" width="230" alt="Voice Input"/> | <img src="assets/images/for%20readme/mockup_patient_data.png" width="230" alt="Patient Data"/> |
+| <img src="assets/images/for%20readme/mockup_home.png" width="280" alt="Home Dashboard"/> | <img src="assets/images/for%20readme/mockup_voice_input.png" width="280" alt="Voice Input"/> | <img src="assets/images/for%20readme/mockup_patient_data.png" width="280" alt="Patient Data"/> |
 | *Bilingual hub (`EN / বাংলা`)* | *Bengali & English voice intake* | *History & red-flag safety floor* |
 
 ### 2. Photo Capture & Bilingual Ask AI
 | 📸 Skin Photo Capture | 💬 Ask AI — Tinea (দাদ) | 💬 Ask AI — Eczema (এটোপিক) |
 |:---:|:---:|:---:|
-| <img src="assets/images/for%20readme/mockup_skin_photo.png" width="230" alt="Skin Photo Capture"/> | <img src="assets/images/for%20readme/mockup_ask_ai_tinea.png" width="230" alt="Ask AI Bangla Tinea"/> | <img src="assets/images/for%20readme/mockup_ask_ai_eczema.png" width="230" alt="Ask AI Bangla Eczema"/> |
+| <img src="assets/images/for%20readme/mockup_skin_photo.png" width="280" alt="Skin Photo Capture"/> | <img src="assets/images/for%20readme/mockup_ask_ai_tinea.png" width="280" alt="Ask AI Bangla Tinea"/> | <img src="assets/images/for%20readme/mockup_ask_ai_eczema.png" width="280" alt="Ask AI Bangla Eczema"/> |
 | *Camera/gallery & consent* | *Bangla RAG guidance for Tinea* | *Bangla care for Atopic Dermatitis* |
 
 ### 3. Disease Insights & Tele-Handoff
 | 🗺️ Bangladesh Division Map | 🩺 DocTime & Hospitals | 👨‍⚕️ Phase 2 Specialists |
 |:---:|:---:|:---:|
-| <img src="assets/images/for%20readme/mockup_division_map.png" width="230" alt="Bangladesh Division Map"/> | <img src="assets/images/for%20readme/mockup_doctime_hospitals.png" width="230" alt="DocTime Tele-Handoff"/> | <img src="assets/images/for%20readme/mockup_phase2_specialists.png" width="230" alt="BMDC Dermatologist Network"/> |
+| <img src="assets/images/for%20readme/mockup_division_map.png" width="280" alt="Bangladesh Division Map"/> | <img src="assets/images/for%20readme/mockup_doctime_hospitals.png" width="280" alt="DocTime Tele-Handoff"/> | <img src="assets/images/for%20readme/mockup_phase2_specialists.png" width="280" alt="BMDC Dermatologist Network"/> |
 | *8-division caseload insights* | *PDF referral & DGHS/OSM map* | *BMDC dermatologist roadmap* |
 
 ### 4. Sustainability, Offline AI & Research
 | 📊 Impact & Freemium | ⚙️ Offline Mode & Language | 📄 About & ICCIT 2026 Paper |
 |:---:|:---:|:---:|
-| <img src="assets/images/for%20readme/mockup_impact_freemium.png" width="230" alt="Impact and Business Model"/> | <img src="assets/images/for%20readme/mockup_offline_settings.png" width="230" alt="Offline Mode and Settings"/> | <img src="assets/images/for%20readme/mockup_about_research.png" width="230" alt="About SkinAI and Research Paper"/> |
+| <img src="assets/images/for%20readme/mockup_impact_freemium.png" width="280" alt="Impact and Business Model"/> | <img src="assets/images/for%20readme/mockup_offline_settings.png" width="280" alt="Offline Mode and Settings"/> | <img src="assets/images/for%20readme/mockup_about_research.png" width="280" alt="About SkinAI and Research Paper"/> |
 | *Emergency Tier 3 always free* | *Offline AI pack & `EN/বাংলা`* | *`BD-SkinNet` paper PDF viewer* |
 
 ---
@@ -100,8 +100,8 @@ SkinAI integrates **two Banglalink AppLink APIs** following the official [`Appli
 
 <table>
   <tr>
-    <td width="300" align="center" valign="top">
-      <img src="assets/images/for%20readme/mockup_applink_sms.png" width="280" alt="In-App Banglalink AppLink SMS Card"/>
+    <td width="340" align="center" valign="top">
+      <img src="assets/images/for%20readme/mockup_applink_sms.png" width="320" alt="In-App Banglalink AppLink SMS Card"/>
       <br/>
       <sub><em>In-app Banglalink SMS card (<code>21213</code>)</em></sub>
     </td>
