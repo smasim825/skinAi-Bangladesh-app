@@ -1,5 +1,4 @@
-check for readme i upload one more ss where it inlcudes the banglalink sms features add it with any where to explain the feature and add here more like applink logo and banglalink logo in readme<p align="center">
-  <img src="assets/images/for%20readme/banner.png" width="100%" alt="SkinAI Bangladesh — AI Skin Screening at Your Fingertips"/>
+<img src="assets/images/for%20readme/banner.png" width="100%" alt="SkinAI Bangladesh — AI Skin Screening at Your Fingertips"/>
 </p>
 
 # SkinAI Bangladesh — AI Dermatological Screening, Triage & Banglalink SMS Platform
