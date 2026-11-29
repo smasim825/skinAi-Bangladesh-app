@@ -630,7 +630,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Every user gets 50 free screenings. Thereafter, ৳300/month (~\$2.50).',
+                '50 free app screenings, or ৳1/day Banglalink AppLink SMS pass (Pro: ৳300/mo).',
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.9),
                   fontSize: 12.5,
@@ -646,14 +646,14 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                 childAspectRatio: 1.75,
                 children: const [
                   _MetricBox(
-                    eyebrow: 'FIRST YEAR',
-                    value: '50',
-                    caption: 'Screenings · ৳0/free',
+                    eyebrow: 'BANGLALINK APPLINK',
+                    value: '৳1 / day',
+                    caption: 'SMS & Subscription (21213)',
                   ),
                   _MetricBox(
                     eyebrow: 'PRO · MONTHLY',
                     value: '৳300 / mo',
-                    caption: '~1 year unlimited',
+                    caption: 'Unlimited app + 50 free',
                   ),
                   _MetricBox(
                     eyebrow: 'REFERRAL DOC',

@@ -59,7 +59,10 @@ image = (
     image=image,
     memory=4096,
     scaledown_window=300,
-    secrets=[modal.Secret.from_name("skinai-secrets")],
+    secrets=[
+        modal.Secret.from_name("skinai-secrets"),
+        modal.Secret.from_name("applink-secrets"),
+    ],
 )
 @modal.asgi_app()
 def fastapi_app():

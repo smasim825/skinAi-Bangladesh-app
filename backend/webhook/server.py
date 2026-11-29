@@ -162,7 +162,7 @@ async def create_case(
     blur = _laplacian_variance(img_bytes)
     if blur < 0:
         return JSONResponse({"error": "unreadable_image"}, status_code=400)
-    if blur < 50.0:
+    if blur < 12.0:
         return JSONResponse({"error": "blurry_image", "blur": round(blur, 1)}, status_code=422)
 
     from model import service as model_service
