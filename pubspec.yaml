@@ -36,6 +36,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/app_logo.png
+    - assets/images/applink_sms_cart.png
     - assets/images/SkinAI Bangladesh Tech Logo.png
     - assets/images/hero_skin.jpg
     - assets/images/conditions/

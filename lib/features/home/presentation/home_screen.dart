@@ -406,91 +406,107 @@ class HomeScreen extends ConsumerWidget {
 
             // Banglalink AppLink SMS Quick-Access Card
             Container(
-              padding: const EdgeInsets.all(14),
+              clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                color: const Color(0xFFFFF8F2),
+                borderRadius: BorderRadius.circular(18),
                 border: Border.all(
-                  color: const Color(0xFFF37021).withValues(alpha: 0.35),
+                  color: const Color(0xFFF37021).withValues(alpha: 0.28),
+                ),
+                image: const DecorationImage(
+                  image: AssetImage('assets/images/applink_sms_cart.png'),
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.03),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
                   ),
                 ],
               ),
+              padding: const EdgeInsets.fromLTRB(14, 54, 14, 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color:
-                              const Color(0xFFF37021).withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: const Icon(
-                          Icons.sms_outlined,
-                          color: Color(0xFFF37021),
-                          size: 20,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          S.pick(
-                            lang,
-                            en: 'Banglalink SMS · 21213',
-                            bn: 'বাংলালিংক এসএমএস · ২১২১৩',
-                          ),
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
-                            color: AppTheme.textPrimary,
-                          ),
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color:
-                              const Color(0xFFF37021).withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: const Text(
-                          'AppLink · ৳1/day',
-                          style: TextStyle(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFFF37021),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
                   Text(
                     S.pick(
                       lang,
-                      en: '1. Activate: Send "START skinai" to 21213\n'
-                          '2. Confirm: Reply "A" to 21213\n'
-                          '3. Ask AI: Send "skinai <question>" (e.g., skinai দাদ)',
-                      bn: '১. চালু করতে: ২১২১৩ নম্বরে "START skinai" পাঠান\n'
-                          '২. নিশ্চিত করতে: "A" লিখে রিপ্লাই দিন\n'
-                          '৩. প্রশ্ন করতে: "skinai <প্রশ্ন>" পাঠান (যেমন: skinai দাদ)',
+                      en: 'Banglalink SMS · 21213',
+                      bn: 'বাংলালিংক এসএমএস · ২১২১৩',
                     ),
                     style: const TextStyle(
-                      fontSize: 12,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.textPrimary,
+                      letterSpacing: -0.2,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    S.pick(
+                      lang,
+                      en: 'Get skin advice from our AI assistant via SMS · ৳1/day',
+                      bn: 'এসএমএসের মাধ্যমে আমাদের AI থেকে ত্বকের পরামর্শ নিন · ৳১/দিন',
+                    ),
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
                       color: AppTheme.textSecondary,
-                      height: 1.45,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.90),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.95),
+                      ),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 30,
+                          height: 30,
+                          margin: const EdgeInsets.only(top: 2),
+                          decoration: BoxDecoration(
+                            color: AppTheme.primaryTeal.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Icon(
+                            Icons.forum_outlined,
+                            color: AppTheme.primaryTeal,
+                            size: 17,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            S.pick(
+                              lang,
+                              en: '1. Activate: Send "START skinai" to 21213\n'
+                                  '2. Confirm: Reply "A" to 21213\n'
+                                  '3. Ask AI: Send "skinai <question>" (e.g., skinai দাদ)',
+                              bn: '১. চালু করতে: ২১২১৩ নম্বরে "START skinai" পাঠান\n'
+                                  '২. নিশ্চিত করতে: "A" লিখে রিপ্লাই দিন\n'
+                                  '৩. প্রশ্ন করতে: "skinai <প্রশ্ন>" পাঠান (যেমন: skinai দাদ)',
+                            ),
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              color: AppTheme.textPrimary,
+                              fontWeight: FontWeight.w500,
+                              height: 1.45,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -507,24 +523,26 @@ class HomeScreen extends ConsumerWidget {
                           label: Text(
                             S.pick(lang, en: '1. Activate', bn: '১. চালু করুন'),
                             style: const TextStyle(
-                              fontSize: 12,
+                              fontSize: 12.5,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFFF37021),
+                            backgroundColor:
+                                Colors.white.withValues(alpha: 0.94),
+                            foregroundColor: const Color(0xFFE05D10),
                             side: BorderSide(
                               color: const Color(0xFFF37021)
-                                  .withValues(alpha: 0.5),
+                                  .withValues(alpha: 0.55),
                             ),
-                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            padding: const EdgeInsets.symmetric(vertical: 9),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(11),
                             ),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: FilledButton.icon(
                           onPressed: () async {
@@ -534,18 +552,21 @@ class HomeScreen extends ConsumerWidget {
                           icon: const Icon(Icons.send_rounded, size: 15),
                           label: Text(
                             S.pick(
-                                lang, en: '2. Ask Question', bn: '২. প্রশ্ন করুন'),
+                              lang,
+                              en: '2. Ask Question',
+                              bn: '২. প্রশ্ন করুন',
+                            ),
                             style: const TextStyle(
-                              fontSize: 12,
+                              fontSize: 12.5,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                           style: FilledButton.styleFrom(
                             backgroundColor: const Color(0xFFF37021),
                             foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            padding: const EdgeInsets.symmetric(vertical: 9),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(11),
                             ),
                           ),
                         ),
