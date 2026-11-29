@@ -78,14 +78,6 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 8),
                   _UnavailableTile(
-                    icon: Icons.picture_as_pdf_outlined,
-                    title: S.pick(
-                      lang,
-                      en: 'PDF Referral Report',
-                      bn: 'পিডিএফ রেফারেল রিপোর্ট',
-                    ),
-                  ),
-                  _UnavailableTile(
                     icon: Icons.mic_none_rounded,
                     title: S.pick(
                       lang,
