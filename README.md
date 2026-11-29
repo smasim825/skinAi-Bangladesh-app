@@ -1,4 +1,5 @@
-<img src="assets/images/for%20readme/banner.png" width="100%" alt="SkinAI Bangladesh — AI Skin Screening at Your Fingertips"/>
+<p align="center">
+  <img src="assets/images/for%20readme/banner.png" width="100%" alt="SkinAI Bangladesh — AI Skin Screening at Your Fingertips"/>
 </p>
 
 # SkinAI Bangladesh — AI Dermatological Screening, Triage & Banglalink SMS Platform
