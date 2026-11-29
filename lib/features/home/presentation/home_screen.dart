@@ -421,104 +421,136 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ],
               ),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF37021).withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.sms_outlined,
-                      color: Color(0xFFF37021),
-                      size: 22,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              S.pick(
-                                lang,
-                                en: 'SMS Triage · 21213',
-                                bn: 'এসএমএস পরামর্শ · ২১২১৩',
-                              ),
-                              style: const TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w800,
-                                color: AppTheme.textPrimary,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF37021)
-                                    .withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: const Text(
-                                'AppLink',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  color: Color(0xFFF37021),
-                                ),
-                              ),
-                            ),
-                          ],
+                  Row(
+                    children: [
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color:
+                              const Color(0xFFF37021).withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                        const SizedBox(height: 3),
-                        Text(
+                        child: const Icon(
+                          Icons.sms_outlined,
+                          color: Color(0xFFF37021),
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
                           S.pick(
                             lang,
-                            en: 'No internet? Text "skinai <question>" via Banglalink (৳1/day).',
-                            bn: 'ইন্টারনেট নেই? বাংলালিংক থেকে "skinai <প্রশ্ন>" লিখে SMS করুন (৳১/দিন)।',
+                            en: 'Banglalink SMS · 21213',
+                            bn: 'বাংলালিংক এসএমএস · ২১২১৩',
                           ),
                           style: const TextStyle(
-                            fontSize: 11.5,
-                            color: AppTheme.textSecondary,
-                            height: 1.35,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: AppTheme.textPrimary,
                           ),
                         ),
-                      ],
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color:
+                              const Color(0xFFF37021).withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Text(
+                          'AppLink · ৳1/day',
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFFF37021),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    S.pick(
+                      lang,
+                      en: '1. Activate: Send "START skinai" to 21213\n'
+                          '2. Confirm: Reply "A" to 21213\n'
+                          '3. Ask AI: Send "skinai <question>" (e.g., skinai দাদ)',
+                      bn: '১. চালু করতে: ২১২১৩ নম্বরে "START skinai" পাঠান\n'
+                          '২. নিশ্চিত করতে: "A" লিখে রিপ্লাই দিন\n'
+                          '৩. প্রশ্ন করতে: "skinai <প্রশ্ন>" পাঠান (যেমন: skinai দাদ)',
+                    ),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppTheme.textSecondary,
+                      height: 1.45,
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    onPressed: () async {
-                      final uri = Uri.parse('sms:21213?body=skinai%20');
-                      await launchUrl(uri);
-                    },
-                    style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFFF37021),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () async {
+                            final uri =
+                                Uri.parse('sms:21213?body=START%20skinai');
+                            await launchUrl(uri);
+                          },
+                          icon: const Icon(Icons.bolt_rounded, size: 16),
+                          label: Text(
+                            S.pick(lang, en: '1. Activate', bn: '১. চালু করুন'),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFFF37021),
+                            side: BorderSide(
+                              color: const Color(0xFFF37021)
+                                  .withValues(alpha: 0.5),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                        ),
                       ),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: () async {
+                            final uri = Uri.parse('sms:21213?body=skinai%20');
+                            await launchUrl(uri);
+                          },
+                          icon: const Icon(Icons.send_rounded, size: 15),
+                          label: Text(
+                            S.pick(
+                                lang, en: '2. Ask Question', bn: '২. প্রশ্ন করুন'),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: const Color(0xFFF37021),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                    child: Text(
-                      S.pick(lang, en: 'SMS', bn: 'এসএমএস'),
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                    ],
                   ),
                 ],
               ),
