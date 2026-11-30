@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import time
 from collections import defaultdict, deque
 
@@ -533,6 +534,158 @@ def _normalize_tel_address(raw: str) -> str:
     return f"tel:{digits}" if digits else addr
 
 
+# 7 English (+ Banglish) & 7 Bangla condition keywords checked on the server
+# for Banglalink AppLink MO SMS routing (`21213`).
+SMS_CONDITION_KEYWORDS: list[dict] = [
+    {
+        "condition": "Tinea",
+        "en_keys": ("tinea", "ringworm", "fungal", "daaad", "daad", "dad"),
+        "bn_keys": ("দাদ", "টিনিয়া"),
+        "reply_en": (
+            "SkinAI (Tinea/Ringworm): Fungal infection causing itchy ring-shaped patches. "
+            "Keep skin clean & dry, avoid sharing towels, and ask a pharmacist/doctor for "
+            "antifungal cream. Avoid steroid creams."
+        ),
+        "reply_bn": (
+            "SkinAI (দাদ/টিনিয়া): এটি ছত্রাকজনিত সংক্রমণ। জায়গাটি শুষ্ক ও পরিষ্কার রাখুন, "
+            "তোয়ালে শেয়ার করবেন না এবং চিকিৎসক/ফার্মাসিস্টের পরামর্শে অ্যান্টিফাঙ্গাল ক্রিম দিন। "
+            "স্টেরয়েড ক্রিম এড়িয়ে চলুন।"
+        ),
+    },
+    {
+        "condition": "Eczema",
+        "en_keys": ("eczema", "ekjima", "exima"),
+        "bn_keys": ("একজিমা",),
+        "reply_en": (
+            "SkinAI (Eczema): Non-contagious dry, itchy skin inflammation. "
+            "Use fragrance-free moisturizer after bathing, avoid harsh soaps, and "
+            "visit an Upazila Health Complex or doctor if skin cracks or oozes."
+        ),
+        "reply_bn": (
+            "SkinAI (একজিমা): এটি ছোঁয়াচে নয়। গোসলের পর সুগন্ধিমুক্ত ময়েশ্চারাইজার লাগান, "
+            "কড়া সাবান এড়িয়ে চলুন এবং ত্বক ফেটে রস গড়ালে চিকিৎসকের পরামর্শ নিন।"
+        ),
+    },
+    {
+        "condition": "Scabies",
+        "en_keys": ("scabies", "khos", "khospachra", "pachra"),
+        "bn_keys": ("খোস", "পাঁচড়া", "খোস-পাঁচড়া"),
+        "reply_en": (
+            "SkinAI (Scabies): Contagious mite rash causing intense night itching. "
+            "See a doctor for permethrin lotion for all household contacts and wash "
+            "bedding/clothes in hot water."
+        ),
+        "reply_bn": (
+            "SkinAI (খোস-পাঁচড়া): এটি ছোঁয়াচে ও রাতে বেশি চুলকায়। চিকিৎসকের পরামর্শে "
+            "পরিবারের সবাইকে একসাথে পারমেথ্রিন লোশন ব্যবহার করতে হবে এবং কাপড় গরম পানিতে ধুতে হবে।"
+        ),
+    },
+    {
+        "condition": "Vitiligo",
+        "en_keys": ("vitiligo", "sweti", "sheti", "shweti"),
+        "bn_keys": ("শ্বেতী", "সাদা দাগ"),
+        "reply_en": (
+            "SkinAI (Vitiligo): Non-contagious pigment loss. Protect skin from strong sun "
+            "with SPF/clothing and consult a dermatologist for targeted topical or light care."
+        ),
+        "reply_bn": (
+            "SkinAI (শ্বেতী): এটি ছোঁয়াচে নয়। রোদ থেকে ত্বক সুরক্ষিত রাখুন এবং "
+            "চর্মরোগ বিশেষজ্ঞের পরামর্শে চিকিৎসা নিন।"
+        ),
+    },
+    {
+        "condition": "Atopic Dermatitis",
+        "en_keys": ("atopic", "atopic dermatitis"),
+        "bn_keys": ("অ্যাটোপিক", "এটোপিক"),
+        "reply_en": (
+            "SkinAI (Atopic Dermatitis): Chronic allergic/dry skin flare-ups. "
+            "Apply thick moisturizer within 5 mins of bathing, wear loose cotton, and "
+            "consult a doctor for severe flares."
+        ),
+        "reply_bn": (
+            "SkinAI (অ্যাটোপিক ডার্মাটাইটিস): এটি অ্যালার্জি ও শুষ্ক ত্বকের সমস্যা। "
+            "গোসলের পরপরই ময়েশ্চারাইজার লাগান, সুতি কাপড় পরুন এবং তীব্র হলে ডাক্তার দেখান।"
+        ),
+    },
+    {
+        "condition": "Contact Dermatitis",
+        "en_keys": ("contact", "contact dermatitis"),
+        "bn_keys": ("কন্টাক্ট",),
+        "reply_en": (
+            "SkinAI (Contact Dermatitis): Rash triggered by soap, detergent, metal, or plants. "
+            "Wash gently with mild water, avoid the trigger, and see a doctor if blisters or "
+            "swelling appear."
+        ),
+        "reply_bn": (
+            "SkinAI (কন্টাক্ট ডার্মাটাইটিস): সাবান, ডিটারজেন্ট বা অ্যালার্জির সংস্পর্শে হয়। "
+            "কারণটি এড়িয়ে চলুন, মৃদু পানি দিয়ে ধুয়ে নিন এবং ফোস্কা পড়লে ডাক্তার দেখান।"
+        ),
+    },
+    {
+        "condition": "Seborrheic Dermatitis",
+        "en_keys": ("seborrheic", "seborik", "dandruff", "khushki"),
+        "bn_keys": ("সেবোরিক", "খুশকি"),
+        "reply_en": (
+            "SkinAI (Seborrheic Dermatitis): Flaky, scaly patches on scalp or oily face areas. "
+            "Use a medicated anti-dandruff shampoo and gentle cleanser; see a doctor if persistent."
+        ),
+        "reply_bn": (
+            "SkinAI (সেবোরিক ডার্মাটাইটিস): মাথার ত্বক বা মুখের তৈলাক্ত অংশে খুশকি ও লালচে দাগ হয়। "
+            "মেডিকেটেড অ্যান্টি-ড্যানড্রাফ শ্যাম্পু ও মৃদু ক্লিনজার ব্যবহার করুন।"
+        ),
+    },
+]
+
+
+def _match_sms_keyword(query: str) -> dict | None:
+    """Match any of the 7 English (+ Banglish) or 7 Bangla disease keywords."""
+    q_norm = " ".join(query.lower().split())
+    if not q_norm:
+        return None
+    for entry in SMS_CONDITION_KEYWORDS:
+        if any(k in q_norm for k in entry["bn_keys"]) or any(
+            re.search(rf"\b{re.escape(k)}\b", q_norm) for k in entry["en_keys"]
+        ):
+            return entry
+    return None
+
+
+async def _unregister_applink_subscriber(subscriber: str) -> dict:
+    """Honour MO opt-out (STOP/UNSUB/OFF) via AppLink Subscription Unregister API."""
+    app_id = os.environ.get("APPLINK_APP_ID", "").strip()
+    password = os.environ.get("APPLINK_PASSWORD", "").strip()
+    sub_url = os.environ.get(
+        "APPLINK_SUBSCRIPTION_URL", "https://api.applink.com.bd/subscription/send"
+    ).strip()
+    if not app_id or not password:
+        return {"unregistered": False, "reason": "applink_credentials_not_configured"}
+
+    import httpx
+
+    payload = {
+        "version": "1.0",
+        "applicationId": app_id,
+        "password": password,
+        "subscriberId": _normalize_tel_address(subscriber),
+        "action": "0",
+    }
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            resp = await client.post(
+                sub_url,
+                headers={"Content-Type": "application/json;charset=utf-8"},
+                json=payload,
+            )
+            data = resp.json() if resp.content else {}
+            return {
+                "unregistered": resp.status_code < 400 and str(data.get("statusCode", "")) == "S1000",
+                "statusCode": str(data.get("statusCode", "")),
+            }
+    except Exception as exc:
+        logger.warning("Applink unregister failed: %s", exc)
+        return {"unregistered": False, "reason": str(exc)}
+
+
 async def _send_applink_sms(destination: str, message: str) -> dict:
     app_id = os.environ.get("APPLINK_APP_ID", "").strip()
     password = os.environ.get("APPLINK_PASSWORD", "").strip()
@@ -564,7 +717,9 @@ async def _send_applink_sms(destination: str, message: str) -> dict:
             )
             data = resp.json() if resp.content else {}
             status_code = str(data.get("statusCode", ""))
-            ok = resp.status_code < 400 and status_code == "S1000"
+            dest_resps = data.get("destinationResponses") or []
+            dest_ok = all(str(r.get("statusCode", "")) == "S1000" for r in dest_resps) if dest_resps else True
+            ok = resp.status_code < 400 and status_code == "S1000" and dest_ok
             return {
                 "sent": ok,
                 "httpStatus": resp.status_code,
@@ -577,21 +732,36 @@ async def _send_applink_sms(destination: str, message: str) -> dict:
 
 
 async def _process_sms_job(source: str, raw_msg: str) -> None:
-    parts = raw_msg.split(None, 1)
+    cleaned = " ".join(raw_msg.split()).strip()
+    if not cleaned:
+        return
+
+    # 1. Recognise standard AppLink opt-out words first (02-sms.md compliance)
+    if re.match(r"^(?:skinai\s+|skin\s+)?(stop|unsub|off)\b", cleaned, re.I):
+        unsub = await _unregister_applink_subscriber(source)
+        logger.info("SMS opt-out handled for %s (ok=%s)", source, unsub.get("unregistered"))
+        return
+
+    # 2. Strip optional subscription keyword (`skinai` / `skin`)
+    parts = cleaned.split(None, 1)
     if parts and parts[0].lower() in {"skinai", "skin"}:
         question = parts[1].strip() if len(parts) > 1 else ""
     else:
-        question = raw_msg
+        question = cleaned
 
     is_bn = any("\u0980" <= ch <= "\u09ff" for ch in question)
     lang = "bn" if is_bn else "en"
+    matched_kw = _match_sms_keyword(question)
 
-    if not question:
+    if not question or question.lower() in {"help", "menu", "info", "হেল্প"}:
         reply = (
-            "SkinAI Bangladesh: ত্বকের সমস্যা বা রোগের নাম লিখে পাঠান (যেমন: দাদ, একজিমা, খোস-পাঁচড়া)। জরুরি হলে জেলা হাসপাতালে যান।"
+            "SkinAI: রোগের নাম লিখুন — দাদ, একজিমা, খোস-পাঁচড়া, শ্বেতী, অ্যাটোপিক, কন্টাক্ট, সেবোরিক। জরুরি হলে জেলা হাসপাতালে যান।"
             if is_bn or not raw_msg
-            else "SkinAI Bangladesh: Reply with your skin question (e.g. Tinea, Scabies, Eczema). Seek District Hospital care if urgent."
+            else "SkinAI Keywords: tinea/daad, eczema, scabies, vitiligo, atopic, contact, seborrheic. Reply with a keyword or question."
         )
+    elif matched_kw and len(question.split()) <= 3:
+        # Direct 7 EN / 7 BN keyword lookup (fast & deterministic for SMS keywords)
+        reply = matched_kw["reply_bn"] if is_bn else matched_kw["reply_en"]
     else:
         reply = ""
         try:
@@ -601,7 +771,10 @@ async def _process_sms_job(source: str, raw_msg: str) -> None:
         except Exception as exc:
             logger.warning("SMS RAG fallback: %s", exc)
         if not reply:
-            reply = _grounded_chat_answer(question, lang)
+            if matched_kw:
+                reply = matched_kw["reply_bn"] if is_bn else matched_kw["reply_en"]
+            else:
+                reply = _grounded_chat_answer(question, lang)
 
     reply = " ".join(reply.split())[:450]
     delivery = await _send_applink_sms(source, reply)
@@ -672,5 +845,34 @@ async def applink_subscription_webhook(request: Request) -> JSONResponse:
             "Subscription event: status=%s frequency=%s",
             payload.get("status"),
             payload.get("frequency"),
+        )
+    return JSONResponse(ack)
+
+
+_DLR_STATUS_MAP = {
+    "DELIVRD": "DELIVERED",
+    "UNDELIV": "UNDELIVERABLE",
+    "ACCEPTD": "ACCEPTED",
+    "REJECTD": "REJECTED",
+}
+
+
+@app.api_route("/api/sms/dlr", methods=["GET", "POST", "HEAD"])
+async def applink_sms_dlr_webhook(request: Request) -> JSONResponse:
+    """Banglalink Applink SMS Delivery Status Report callback (02-sms.md)."""
+    ack = {"statusCode": "S1000", "statusDetail": "Success"}
+    if request.method in ("GET", "HEAD"):
+        return JSONResponse(ack)
+    try:
+        payload = await request.json()
+    except Exception:
+        payload = {}
+    if isinstance(payload, dict):
+        raw_status = str(payload.get("deliveryStatus", "")).strip().upper()
+        norm_status = _DLR_STATUS_MAP.get(raw_status, raw_status)
+        logger.info(
+            "SMS DLR: requestId=%s status=%s",
+            payload.get("requestId"),
+            norm_status,
         )
     return JSONResponse(ack)
