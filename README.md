@@ -68,23 +68,23 @@ Skin diseases account for roughly **12–15% of outpatient visits** at rural hea
 | <img src="assets/images/for%20readme/mockup_home.png" width="240" alt="Home Dashboard"/> | <img src="assets/images/for%20readme/mockup_voice_input.png" width="240" alt="Voice Input"/> | <img src="assets/images/for%20readme/mockup_patient_details.png" width="240" alt="Patient Details"/> | <img src="assets/images/for%20readme/mockup_patient_data.png" width="240" alt="Patient Data"/> |
 | *Bilingual hub (`EN / বাংলা`)* | *Bengali & English voice intake* | *Structured clinical intake* | *History & red-flag safety floor* |
 
-### 2. Photo Capture & Bilingual Ask AI
-| 📸 Skin Photo Capture | 🖼️ Lesion Photo Ready | 💬 Ask AI — Tinea (দাদ) | 💬 Ask AI — Eczema (এটোপিক) |
+### 2. Photo Capture & AI Triage Output
+| 📸 Skin Photo Capture | 🖼️ Lesion Photo Ready | 🧠 Screening Result (Tier 3) | 📄 Clinical Referral PDF |
 |:---:|:---:|:---:|:---:|
-| <img src="assets/images/for%20readme/mockup_skin_photo.png" width="240" alt="Skin Photo Capture"/> | <img src="assets/images/for%20readme/mockup_skin_photo_uploaded.png" width="240" alt="Skin Photo Uploaded"/> | <img src="assets/images/for%20readme/mockup_ask_ai_tinea.png" width="240" alt="Ask AI Bangla Tinea"/> | <img src="assets/images/for%20readme/mockup_ask_ai_eczema.png" width="240" alt="Ask AI Bangla Eczema"/> |
-| *Camera/gallery & consent* | *EXIF-stripped lesion preview* | *Bangla RAG guidance for Tinea* | *Bangla care for Atopic Dermatitis* |
+| <img src="assets/images/for%20readme/mockup_skin_photo.png" width="240" alt="Skin Photo Capture"/> | <img src="assets/images/for%20readme/mockup_skin_photo_uploaded.png" width="240" alt="Skin Photo Uploaded"/> | <img src="assets/images/for%20readme/mockup_screening_result.png" width="240" alt="Screening Result"/> | <img src="assets/images/for%20readme/mockup_clinical_report_pdf.png" width="240" alt="Clinical Referral PDF"/> |
+| *Camera/gallery & consent* | *EXIF-stripped lesion preview* | *Confidence, tier & rationale* | *Doctor-ready referral PDF* |
 
-### 3. Disease Insights & Tele-Handoff
-| 🗺️ Bangladesh Division Map | 🩺 DocTime & Hospitals | 👨‍⚕️ Phase 2 Specialists |
+### 3. Bilingual Ask AI & Disease Insights
+| 💬 Ask AI — Tinea (দাদ) | 💬 Ask AI — Eczema (এটোপিক) | 🗺️ Bangladesh Division Map |
 |:---:|:---:|:---:|
-| <img src="assets/images/for%20readme/mockup_division_map.png" width="280" alt="Bangladesh Division Map"/> | <img src="assets/images/for%20readme/mockup_doctime_hospitals.png" width="280" alt="DocTime Tele-Handoff"/> | <img src="assets/images/for%20readme/mockup_phase2_specialists.png" width="280" alt="BMDC Dermatologist Network"/> |
-| *8-division caseload insights* | *PDF referral & DGHS/OSM map* | *BMDC dermatologist roadmap* |
+| <img src="assets/images/for%20readme/mockup_ask_ai_tinea.png" width="280" alt="Ask AI Bangla Tinea"/> | <img src="assets/images/for%20readme/mockup_ask_ai_eczema.png" width="280" alt="Ask AI Bangla Eczema"/> | <img src="assets/images/for%20readme/mockup_division_map.png" width="280" alt="Bangladesh Division Map"/> |
+| *Bangla RAG guidance for Tinea* | *Bangla care for Atopic Dermatitis* | *8-division caseload insights* |
 
-### 4. Sustainability, Offline AI & Research
-| 📊 Impact & Freemium | ⚙️ Offline Mode & Language | 📄 About & ICCIT 2026 Paper |
-|:---:|:---:|:---:|
-| <img src="assets/images/for%20readme/mockup_impact_freemium.png" width="280" alt="Impact and Business Model"/> | <img src="assets/images/for%20readme/mockup_offline_settings.png" width="280" alt="Offline Mode and Settings"/> | <img src="assets/images/for%20readme/mockup_about_research.png" width="280" alt="About SkinAI and Research Paper"/> |
-| *Emergency Tier 3 always free* | *Offline AI pack & `EN/বাংলা`* | *`BD-SkinNet` paper PDF viewer* |
+### 4. Tele-Handoff, Offline AI & Research
+| 🩺 DocTime & Hospitals | 👨‍⚕️ Phase 2 Specialists | 📊 Impact & Freemium | ⚙️ Offline Mode & Language | 📄 About & ICCIT 2026 Paper |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="assets/images/for%20readme/mockup_doctime_hospitals.png" width="220" alt="DocTime Tele-Handoff"/> | <img src="assets/images/for%20readme/mockup_phase2_specialists.png" width="220" alt="BMDC Dermatologist Network"/> | <img src="assets/images/for%20readme/mockup_impact_freemium.png" width="220" alt="Impact and Business Model"/> | <img src="assets/images/for%20readme/mockup_offline_settings.png" width="220" alt="Offline Mode and Settings"/> | <img src="assets/images/for%20readme/mockup_about_research.png" width="220" alt="About SkinAI and Research Paper"/> |
+| *PDF referral & DGHS/OSM map* | *BMDC dermatologist roadmap* | *Emergency Tier 3 always free* | *Offline AI pack & `EN/বাংলা`* | *`BD-SkinNet` paper PDF viewer* |
 
 ---
 
