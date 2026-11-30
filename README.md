@@ -63,16 +63,16 @@ Skin diseases account for roughly **12–15% of outpatient visits** at rural hea
 ## 📱 App Interface & Visual Tour
 
 ### 1. Home & Screening Intake
-| 🏠 Home Dashboard | 🎙️ Voice Input | 📋 Patient History |
-|:---:|:---:|:---:|
-| <img src="assets/images/for%20readme/mockup_home.png" width="280" alt="Home Dashboard"/> | <img src="assets/images/for%20readme/mockup_voice_input.png" width="280" alt="Voice Input"/> | <img src="assets/images/for%20readme/mockup_patient_data.png" width="280" alt="Patient Data"/> |
-| *Bilingual hub (`EN / বাংলা`)* | *Bengali & English voice intake* | *History & red-flag safety floor* |
+| 🏠 Home Dashboard | 🎙️ Voice Input | 📋 Patient Details | ⚠️ History & Safety Floor |
+|:---:|:---:|:---:|:---:|
+| <img src="assets/images/for%20readme/mockup_home.png" width="240" alt="Home Dashboard"/> | <img src="assets/images/for%20readme/mockup_voice_input.png" width="240" alt="Voice Input"/> | <img src="assets/images/for%20readme/mockup_patient_details.png" width="240" alt="Patient Details"/> | <img src="assets/images/for%20readme/mockup_patient_data.png" width="240" alt="Patient Data"/> |
+| *Bilingual hub (`EN / বাংলা`)* | *Bengali & English voice intake* | *Structured clinical intake* | *History & red-flag safety floor* |
 
 ### 2. Photo Capture & Bilingual Ask AI
-| 📸 Skin Photo Capture | 💬 Ask AI — Tinea (দাদ) | 💬 Ask AI — Eczema (এটোপিক) |
-|:---:|:---:|:---:|
-| <img src="assets/images/for%20readme/mockup_skin_photo.png" width="280" alt="Skin Photo Capture"/> | <img src="assets/images/for%20readme/mockup_ask_ai_tinea.png" width="280" alt="Ask AI Bangla Tinea"/> | <img src="assets/images/for%20readme/mockup_ask_ai_eczema.png" width="280" alt="Ask AI Bangla Eczema"/> |
-| *Camera/gallery & consent* | *Bangla RAG guidance for Tinea* | *Bangla care for Atopic Dermatitis* |
+| 📸 Skin Photo Capture | 🖼️ Lesion Photo Ready | 💬 Ask AI — Tinea (দাদ) | 💬 Ask AI — Eczema (এটোপিক) |
+|:---:|:---:|:---:|:---:|
+| <img src="assets/images/for%20readme/mockup_skin_photo.png" width="240" alt="Skin Photo Capture"/> | <img src="assets/images/for%20readme/mockup_skin_photo_uploaded.png" width="240" alt="Skin Photo Uploaded"/> | <img src="assets/images/for%20readme/mockup_ask_ai_tinea.png" width="240" alt="Ask AI Bangla Tinea"/> | <img src="assets/images/for%20readme/mockup_ask_ai_eczema.png" width="240" alt="Ask AI Bangla Eczema"/> |
+| *Camera/gallery & consent* | *EXIF-stripped lesion preview* | *Bangla RAG guidance for Tinea* | *Bangla care for Atopic Dermatitis* |
 
 ### 3. Disease Insights & Tele-Handoff
 | 🗺️ Bangladesh Division Map | 🩺 DocTime & Hospitals | 👨‍⚕️ Phase 2 Specialists |
